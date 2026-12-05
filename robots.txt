@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ethan-cur.github.io/claude-code-custom-base-url/sitemap.xml

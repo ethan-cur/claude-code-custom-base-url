@@ -7,7 +7,7 @@ a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4
 code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
 td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
 <body><main>
-<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <b>Gemini setup</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">Reseller / white-label</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <b>Gemini setup</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet (11 languages)</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">Reseller / white-label</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
 <h1>Use a custom Gemini Base URL (Antigravity CLI, Gemini CLI, OpenCode)</h1>
 <p>How to point <strong>Google Antigravity CLI</strong> (<code>agy</code>), <strong>Gemini CLI</strong>, the official <code>@google/genai</code> SDK, and <strong>OpenCode</strong>'s <code>google</code> provider at a Gemini-native API endpoint. The usual mistake is whether <code>/v1beta</code> belongs on the Base URL.</p>
 <p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI, or Google). The command examples below use QCode's published paths; swap the host if you use another Gemini-compatible gateway. Full reference: <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">Endpoints and API paths</a> · <a href="https://docs.qcode.cc/docs/ide/antigravity">Antigravity CLI</a> · <a href="https://docs.qcode.cc/docs/ide/tool-compatibility">tool compatibility</a>.</p>
@@ -29,9 +29,16 @@ td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background
 <pre><code>export GOOGLE_GEMINI_BASE_URL="https://api.qcode.cc/gemini"
 export GEMINI_API_KEY="cr_your_key"
 export GEMINI_MODEL="gemini-4-neon"</code></pre>
+<p>agy also reads <code>~/.gemini/antigravity-cli/settings.json</code> (Windows: <code>%USERPROFILE%\.gemini\antigravity-cli\settings.json</code>). It needs both fields, and <code>model</code> must be the display name, not the raw id:</p>
+<pre><code>{
+  "modelProvider": "gemini",
+  "model": "Gemini 4 Neon (High)"
+}</code></pre>
+<p>Leaving out <code>model</code>, or writing <code>gemini-4-neon</code>, makes agy fall back to another default model and return 404. Only the CLI supports a custom endpoint; the desktop Antigravity IDE does not. More detail and a troubleshooting table: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity CLI page</a>.</p>
 <p>For a one-command setup of Claude Code, Codex CLI, and Antigravity CLI together, use QCode's <a href="https://docs.qcode.cc/docs/getting-started/one-click-install">one-click install</a>.</p>
 
 <h2>3. OpenCode <code>google</code> provider</h2>
+<p>Full OpenCode page (Anthropic, OpenAI and google providers): <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode setup</a>.</p>
 <p>OpenCode does not append <code>/v1beta</code>, so the Base URL must include it:</p>
 <pre><code>{
   "provider": {
@@ -72,6 +79,6 @@ curl -s "https://api.qcode.cc/gemini/v1beta/models/gemini-4-neon:generateContent
 <tr><td>OpenAI Chat Completions SDKs</td><td><code>https://api.qcode.cc/openai/v1</code></td><td>appends <code>/chat/completions</code></td></tr>
 </tbody>
 </table>
-<p>Step-by-step for those two clients: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/">custom Base URL guide</a>. Pricing (no free quota; personal plans from $9 / ¥63 for 30 days, usage packs from $4 / ¥26 for 7 days): <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>. Contact: hi@qcode.cc.</p>
+<p>Codex details: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex CLI page</a>. Step-by-step for those two clients: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/">custom Base URL guide</a>. Pricing (no free quota; personal plans from $9 / ¥63 for 30 days, usage packs from $4 / ¥26 for 7 days): <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>. Contact: hi@qcode.cc.</p>
 <p><em>Facts checked against QCode docs and models pages on 2026-12-04. I run qcode.cc.</em></p>
 </main></body></html>

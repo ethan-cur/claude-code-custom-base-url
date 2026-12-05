@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCode partner / white-label program FAQ: wholesale quota, tiers, storefront, redeem codes</title><meta name="description" content="Questions and answers about QCode&#x27;s partner program at reseller.qcode.cc: wholesale quota, 8% fee, tiers E to A, white-label storefront, CNAME, redeem codes and the rsk_ API.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">Team</a> · <b>Partner FAQ</b> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>QCode partner / white-label program: FAQ</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>
+<p>Official site: <a href="https://reseller.qcode.cc">reseller.qcode.cc</a>. Some figures differ between pages (see the notes below), so check the console before paying.</p>
+<h2>What is it?</h2>
+<p>A program for people who want to sell API access under their own brand. You buy wholesale quota, then give customers their own keys or redeem codes through a storefront that carries your branding.</p>
+<h2>What does it cost?</h2>
+<p>100% of the principal you pay is converted into wholesale USD quota that does not expire (it is not a franchise fee). The published anchor is about ¥0.40 (or $0.0571) per $1 of quota. Each top-up also carries an <strong>8% technical service fee</strong>. Example from the program page: Tier E principal ¥3,000 plus ¥240 fee is ¥3,240 paid for $7,500 of wholesale quota.</p>
+<h2>What are the tiers?</h2>
+<table><thead><tr><th>Tier</th><th>Multiplier</th><th>Principal</th></tr></thead><tbody>
+<tr><td>E</td><td>0.95x</td><td>¥3,000 ($428)</td></tr><tr><td>D</td><td>0.90x</td><td>¥5,000 ($714)</td></tr><tr><td>C</td><td>0.85x</td><td>¥7,500 ($1,071)</td></tr><tr><td>B</td><td>0.80x</td><td>¥10,000 ($1,428)</td></tr><tr><td>A</td><td>0.75x</td><td>¥20,000 ($2,857)</td></tr></tbody></table>
+<p>A is the lowest multiplier, so A is the best price. After the 8% fee the program page shows about ¥0.41 per $1 at E and about ¥0.32 per $1 at A. One page says tiers rise with cumulative principal and another says they follow the current reload; confirm in the console.</p>
+<h2>What do I get?</h2>
+<ul><li>A storefront at <code>r-yourname.qcode.cc</code> with HTTPS, or your own domain by CNAME to <code>asia.r.qcode.cc</code> (Asia-Pacific) or <code>us.r.qcode.cc</code> (North America). One account is bound to one region.</li>
+<li>Redeem codes, 1 to 500 per batch, format <code>RSL-XXXX-XXXX-XXXX</code>; buyers claim keys without a QCode account.</li>
+<li>Per-key limits: total quota, daily limit, concurrency (1 to 50) and validity days. Up to 500 active sub-keys per reseller by default.</li>
+<li>An <code>rsk_</code> API at <code>https://reseller.qcode.cc/api/v1/reseller</code> for account, balance, usage, keys and codes. Docs: <a href="https://docs.qcode.cc/docs/reference/partner-api">Partner API</a>.</li>
+<li>Customer keys work on all three protocols: Anthropic, OpenAI and Gemini. See the <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">setup cheat sheet</a> your customers can follow.</li></ul>
+<h2>Is it affiliated with Anthropic, OpenAI or Google?</h2>
+<p>No. QCode is an independent third-party API service. The program is not an endorsed or authorized channel of any model vendor, and nothing here is legal advice. Check the terms of the services you build on.</p>
+<h2>Refunds and tier changes</h2>
+<p>The FAQ states that quota already credited is not refunded when a tier changes or the account is cancelled.</p>
+<h2>What does "0 commission" mean?</h2>
+<p>If you collect payment from your customers through your own channel, the page says the platform takes no cut of that. It says nothing about payment-network or cryptocurrency fees.</p>
+<h2>How do I sign up?</h2>
+<p>The reseller site describes a self-serve flow at <a href="https://reseller.qcode.cc/onboarding">reseller.qcode.cc/onboarding</a>; some main-site pages still mention an email review. Try the no-login <a href="https://reseller.qcode.cc/demo">demo</a> first. Contact: hi@qcode.cc.</p>
+<p>Overview page: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">partner / white-label overview</a>. Long-form guide: <a href="https://qcode.cc/en/ai-api-whitelabel-reseller-storefront-openapi-guide">qcode.cc guide</a>. Team use instead of resale: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">team plan</a>.</p>
+<p><em>Facts checked against docs.qcode.cc on 2026-12-05. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>
+</main></body></html>

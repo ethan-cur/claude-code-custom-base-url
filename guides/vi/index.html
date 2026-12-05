@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Một endpoint tùy chỉnh cho Claude Code, Codex CLI, Antigravity CLI và OpenCode</title><meta name="description" content="Base URL và cấu hình sao chép nhanh cho Claude Code, Codex CLI, Antigravity CLI (agy) và OpenCode, dùng một API key, gồm quy tắc /v1beta cho Gemini.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/vi/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">
+<link rel="alternate" hreflang="zh" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">
+<link rel="alternate" hreflang="tr" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/tr/">
+<link rel="alternate" hreflang="vi" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/vi/">
+<link rel="alternate" hreflang="ja" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ja/">
+<link rel="alternate" hreflang="de" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/de/">
+<link rel="alternate" hreflang="es" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/es/">
+<link rel="alternate" hreflang="id" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/id/">
+<link rel="alternate" hreflang="ru" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ru/">
+<link rel="alternate" hreflang="pt" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/pt/">
+<link rel="alternate" hreflang="ko" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ko/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/" hreflang="en">English</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/" hreflang="zh">中文</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/tr/" hreflang="tr">Türkçe</a> · <b>Tiếng Việt</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ja/" hreflang="ja">日本語</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/de/" hreflang="de">Deutsch</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/es/" hreflang="es">Español</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/id/" hreflang="id">Indonesia</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ru/" hreflang="ru">Русский</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/pt/" hreflang="pt">Português</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ko/" hreflang="ko">한국어</a></nav>
+<h1>Một key, ba giao thức: Claude Code, Codex CLI, Antigravity CLI, OpenCode</h1>
+<p>Tôi vận hành <a href="https://qcode.cc">qcode.cc</a>, một dịch vụ API độc lập (không phải dịch vụ chính thức của Anthropic, OpenAI hay Google). Đây là bảng tra cứu sao chép nhanh để trỏ bốn công cụ lập trình vào dịch vụ này. Giao thức do đường dẫn URL quyết định, không phải do key.</p>
+<h2>URL nào điền ở đâu</h2>
+<table><thead><tr><th>Công cụ</th><th>Cài đặt</th><th>Base URL</th></tr></thead><tbody><tr><td>Claude Code</td><td><code>ANTHROPIC_BASE_URL</code></td><td><code>https://api.qcode.cc/api</code></td></tr><tr><td>Codex CLI</td><td><code>base_url + wire_api = &quot;responses&quot;</code></td><td><code>https://api.qcode.cc/openai</code></td></tr><tr><td>OpenAI SDK / chat clients</td><td><code>base_url</code></td><td><code>https://api.qcode.cc/openai/v1</code></td></tr><tr><td>Antigravity CLI (agy), Gemini CLI, @google/genai</td><td><code>GOOGLE_GEMINI_BASE_URL</code></td><td><code>https://api.qcode.cc/gemini</code></td></tr><tr><td>OpenCode (google provider)</td><td><code>baseURL</code></td><td><code>https://api.qcode.cc/gemini/v1beta</code></td></tr></tbody></table>
+<p>Không có dấu gạch chéo ở cuối. Cùng đường dẫn trên https://asia.qcode.cc và https://us.qcode.cc. Đừng thêm /v1beta hai lần: các client kiểu Gemini SDK tự thêm, còn google provider của OpenCode thì không.</p>
+<h2>Claude Code</h2><p>Claude Code tự thêm /v1/messages nên không thêm /v1.</p><pre><code>export ANTHROPIC_BASE_URL=&quot;https://api.qcode.cc/api&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;cr_your_key&quot;
+# optional: export ANTHROPIC_MODEL=&quot;claude-opus-5-5&quot;</code></pre>
+<h2>Codex CLI</h2><p>Codex cần giao thức Responses. Ghi vào ~/.codex/config.toml, đặt key trong ~/.codex/auth.json dưới tên OPENAI_API_KEY, hoặc dùng env_key (chọn một trong hai).</p><pre><code># ~/.codex/config.toml
+model_provider = &quot;qcode&quot;
+model = &quot;gpt-6.2-sol&quot;
+
+[model_providers.qcode]
+name = &quot;qcode&quot;
+base_url = &quot;https://api.qcode.cc/openai&quot;
+wire_api = &quot;responses&quot;
+requires_openai_auth = true
+
+# ~/.codex/auth.json
+{ &quot;OPENAI_API_KEY&quot;: &quot;cr_your_key&quot; }</code></pre>
+<h2>Antigravity CLI (agy)</h2><p>agy chỉ nhận giao thức Gemini gốc. Cấu hình nằm trong ~/.gemini/antigravity-cli/settings.json; trường model phải ghi đúng tên hiển thị. Nếu ghi ID thô "gemini-4-neon", agy sẽ quay về mô hình khác và trả 404. Antigravity IDE bản desktop không hỗ trợ endpoint tùy chỉnh.</p><pre><code>export GOOGLE_GEMINI_BASE_URL=&quot;https://api.qcode.cc/gemini&quot;
+export GEMINI_API_KEY=&quot;cr_your_key&quot;
+
+# ~/.gemini/antigravity-cli/settings.json
+{
+  &quot;modelProvider&quot;: &quot;gemini&quot;,
+  &quot;model&quot;: &quot;Gemini 4 Neon (High)&quot;
+}</code></pre>
+<h2>OpenCode (google provider)</h2><p>google provider của OpenCode không tự thêm /v1beta nên Base URL phải kết thúc bằng /gemini/v1beta. Nhập key qua luồng thông tin xác thực của OpenCode (/connect).</p><pre><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;provider&quot;: {
+    &quot;google&quot;: {
+      &quot;options&quot;: { &quot;baseURL&quot;: &quot;https://api.qcode.cc/gemini/v1beta&quot; }
+    }
+  }
+}</code></pre>
+<h2>Kiểm tra nhanh</h2><p>Gửi yêu cầu kèm key: 400 nghĩa là đường dẫn và key đã được chấp nhận (chưa gửi nội dung), 401 là key sai, 404 là sai tiền tố.</p><pre><code>KEY=&quot;cr_your_key&quot;
+curl -s https://api.qcode.cc/gemini/v1beta/models -H &quot;x-goog-api-key: $KEY&quot;
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -X POST https://api.qcode.cc/api/v1/messages -H &quot;x-api-key: $KEY&quot;
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -X POST https://api.qcode.cc/openai/v1/responses -H &quot;Authorization: Bearer $KEY&quot;</code></pre>
+<h2>Gói nhóm (nhiều ghế)</h2><p>Bán theo ghế: mỗi ghế có hạn mức $4.000 mỗi tháng và 35 yêu cầu đồng thời, từ ¥1.800 (khoảng $257) mỗi ghế mỗi tháng. Bậc giá công bố: ¥1.760 từ 3 ghế, ¥1.720 từ 7 ghế, ¥1.680 từ 11 ghế, cộng phí thiết lập một lần ¥200. Có tên miền riêng, sub-key với giới hạn riêng và một hóa đơn chung. Chi tiết: <a href="https://docs.qcode.cc/docs/reference/enterprise-guide">hướng dẫn doanh nghiệp</a>, <a href="https://qcode.cc/enterprise">qcode.cc/enterprise</a>.</p>
+<h2>Chương trình đối tác / white-label</h2><p>Dành cho người muốn bán lại quyền truy cập dưới thương hiệu riêng: hạn mức bán buôn không hết hạn, các bậc từ 0,95x đến 0,75x, trang cửa hàng, mã đổi thưởng và API. Tổng quan và FAQ: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">partner FAQ (tiếng Anh)</a>, <a href="https://reseller.qcode.cc">reseller.qcode.cc</a>.</p>
+<p>Hướng dẫn khác: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity CLI</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://docs.qcode.cc">docs.qcode.cc</a></p>
+<p><em>Tôi vận hành qcode.cc. Thông tin được đối chiếu với docs.qcode.cc ngày 2026-12-05. Giá: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (không có hạn mức miễn phí; gói cá nhân từ ¥63 / $9 cho 30 ngày, gói theo lượng từ ¥26 / $4 cho 7 ngày). Liên hệ: hi@qcode.cc.</em></p><p><em>Trang này được dịch với sự hỗ trợ của AI; bản tiếng Anh là bản gốc.</em></p>
+</main></body></html>

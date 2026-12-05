@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code, Codex CLI, Antigravity CLI and OpenCode with one custom endpoint</title><meta name="description" content="Copy-paste Base URLs and config for Claude Code, Codex CLI, Antigravity CLI (agy) and OpenCode on one API key, including the /v1beta rule for Gemini.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">
+<link rel="alternate" hreflang="zh" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">
+<link rel="alternate" hreflang="tr" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/tr/">
+<link rel="alternate" hreflang="vi" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/vi/">
+<link rel="alternate" hreflang="ja" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ja/">
+<link rel="alternate" hreflang="de" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/de/">
+<link rel="alternate" hreflang="es" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/es/">
+<link rel="alternate" hreflang="id" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/id/">
+<link rel="alternate" hreflang="ru" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ru/">
+<link rel="alternate" hreflang="pt" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/pt/">
+<link rel="alternate" hreflang="ko" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ko/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><b>English</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/" hreflang="zh">中文</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/tr/" hreflang="tr">Türkçe</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/vi/" hreflang="vi">Tiếng Việt</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ja/" hreflang="ja">日本語</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/de/" hreflang="de">Deutsch</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/es/" hreflang="es">Español</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/id/" hreflang="id">Indonesia</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ru/" hreflang="ru">Русский</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/pt/" hreflang="pt">Português</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/ko/" hreflang="ko">한국어</a></nav>
+<h1>One key, three protocols: Claude Code, Codex CLI, Antigravity CLI, OpenCode</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). This is a copy-paste cheat sheet for pointing four coding tools at it. The protocol is chosen by the URL path, not by the key.</p>
+<h2>Which URL goes where</h2>
+<table><thead><tr><th>Tool</th><th>Setting</th><th>Base URL</th></tr></thead><tbody><tr><td>Claude Code</td><td><code>ANTHROPIC_BASE_URL</code></td><td><code>https://api.qcode.cc/api</code></td></tr><tr><td>Codex CLI</td><td><code>base_url + wire_api = &quot;responses&quot;</code></td><td><code>https://api.qcode.cc/openai</code></td></tr><tr><td>OpenAI SDK / chat clients</td><td><code>base_url</code></td><td><code>https://api.qcode.cc/openai/v1</code></td></tr><tr><td>Antigravity CLI (agy), Gemini CLI, @google/genai</td><td><code>GOOGLE_GEMINI_BASE_URL</code></td><td><code>https://api.qcode.cc/gemini</code></td></tr><tr><td>OpenCode (google provider)</td><td><code>baseURL</code></td><td><code>https://api.qcode.cc/gemini/v1beta</code></td></tr></tbody></table>
+<p>No trailing slash. Same paths on https://asia.qcode.cc and https://us.qcode.cc. Never add /v1beta twice: the Gemini SDK-style clients append it themselves, OpenCode's google provider does not.</p>
+<h2>Claude Code</h2><p>Claude Code appends /v1/messages itself, so do not add /v1.</p><pre><code>export ANTHROPIC_BASE_URL=&quot;https://api.qcode.cc/api&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;cr_your_key&quot;
+# optional: export ANTHROPIC_MODEL=&quot;claude-opus-5-5&quot;</code></pre>
+<h2>Codex CLI</h2><p>Codex needs the Responses protocol. Put this in ~/.codex/config.toml and the key in ~/.codex/auth.json as OPENAI_API_KEY, or use env_key instead (choose one, not both).</p><pre><code># ~/.codex/config.toml
+model_provider = &quot;qcode&quot;
+model = &quot;gpt-6.2-sol&quot;
+
+[model_providers.qcode]
+name = &quot;qcode&quot;
+base_url = &quot;https://api.qcode.cc/openai&quot;
+wire_api = &quot;responses&quot;
+requires_openai_auth = true
+
+# ~/.codex/auth.json
+{ &quot;OPENAI_API_KEY&quot;: &quot;cr_your_key&quot; }</code></pre>
+<h2>Antigravity CLI (agy)</h2><p>agy only accepts the Gemini native protocol. Settings go in ~/.gemini/antigravity-cli/settings.json; write the display name exactly, because the raw id "gemini-4-neon" makes agy fall back to another model and return 404. The desktop Antigravity IDE does not support custom endpoints.</p><pre><code>export GOOGLE_GEMINI_BASE_URL=&quot;https://api.qcode.cc/gemini&quot;
+export GEMINI_API_KEY=&quot;cr_your_key&quot;
+
+# ~/.gemini/antigravity-cli/settings.json
+{
+  &quot;modelProvider&quot;: &quot;gemini&quot;,
+  &quot;model&quot;: &quot;Gemini 4 Neon (High)&quot;
+}</code></pre>
+<h2>OpenCode (google provider)</h2><p>OpenCode's google provider does not append /v1beta, so the Base URL must end with /gemini/v1beta. Provide the key through OpenCode's credential flow (/connect).</p><pre><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;provider&quot;: {
+    &quot;google&quot;: {
+      &quot;options&quot;: { &quot;baseURL&quot;: &quot;https://api.qcode.cc/gemini/v1beta&quot; }
+    }
+  }
+}</code></pre>
+<h2>Quick check</h2><p>With a key: 400 means the path and key are accepted (no body sent), 401 means a bad key, 404 means a wrong prefix.</p><pre><code>KEY=&quot;cr_your_key&quot;
+curl -s https://api.qcode.cc/gemini/v1beta/models -H &quot;x-goog-api-key: $KEY&quot;
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -X POST https://api.qcode.cc/api/v1/messages -H &quot;x-api-key: $KEY&quot;
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -X POST https://api.qcode.cc/openai/v1/responses -H &quot;Authorization: Bearer $KEY&quot;</code></pre>
+<h2>Team plan (multi-seat)</h2><p>Seats are sold per unit: $4,000 of quota per month and 35 concurrent requests per seat, from ¥1,800 (about $257) per seat per month. Published steps: ¥1,760 at 3+ seats, ¥1,720 at 7+, ¥1,680 at 11+, plus a one-time ¥200 setup fee. You get a separate domain, sub-keys with their own limits and one bill. Details: <a href="https://docs.qcode.cc/docs/reference/enterprise-guide">enterprise guide</a>, <a href="https://qcode.cc/enterprise">qcode.cc/enterprise</a>.</p>
+<h2>Partner / white-label program</h2><p>For people who want to resell access under their own brand: wholesale quota that never expires, tiers 0.95x to 0.75x, a storefront, redeem codes and an API. Overview and FAQ: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">partner FAQ</a>, <a href="https://reseller.qcode.cc">reseller.qcode.cc</a>.</p>
+<p>More guides: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity CLI</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://docs.qcode.cc">docs.qcode.cc</a></p>
+<p><em>I run qcode.cc. Facts checked against docs.qcode.cc on 2026-12-05. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota; personal plans from ¥63 / $9 for 30 days, packs from ¥26 / $4 for 7 days). Contact: hi@qcode.cc.</em></p>
+</main></body></html>

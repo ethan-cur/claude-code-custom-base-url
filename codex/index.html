@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codex CLI custom provider config.toml: Responses API base_url and auth</title><meta name="description" content="Configure Codex CLI with a custom model provider: config.toml, wire_api = responses, base_url, auth.json versus env_key, regional hosts and common errors.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <b>Codex</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">Team</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">Partner FAQ</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>Codex CLI with a custom provider (config.toml)</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>
+<h2>The short version</h2>
+<p>Codex talks the OpenAI <strong>Responses</strong> protocol and appends <code>/responses</code> to <code>base_url</code>. A gateway that only implements Chat Completions will not work with <code>wire_api = "responses"</code>.</p>
+<pre><code># ~/.codex/config.toml
+model_provider = &quot;qcode&quot;
+model = &quot;gpt-6.2-sol&quot;
+model_reasoning_effort = &quot;high&quot;
+
+[model_providers.qcode]
+name = &quot;qcode&quot;
+base_url = &quot;https://api.qcode.cc/openai&quot;
+wire_api = &quot;responses&quot;
+requires_openai_auth = true</code></pre>
+<p>With <code>requires_openai_auth = true</code> the key is read from <code>~/.codex/auth.json</code>:</p>
+<pre><code>{ &quot;OPENAI_API_KEY&quot;: &quot;cr_your_key&quot; }</code></pre>
+<p>Prefer an environment variable? Replace <code>requires_openai_auth = true</code> with <code>env_key = "QCODE_API_KEY"</code> and <code>export QCODE_API_KEY=cr_your_key</code>. Pick one of the two: Codex ignores <code>env_key</code> when <code>requires_openai_auth</code> is true.</p>
+<h2>Details that trip people up</h2>
+<ul><li>On QCode, <code>/openai/responses</code> and <code>/openai/v1/responses</code> are equivalent; the docs say this was tested on 2026-10-27.</li>
+<li>Regional hosts with the same paths: <code>https://asia.qcode.cc</code> (mainland China side) and <code>https://us.qcode.cc</code> (North America and Europe).</li>
+<li>Do not put a trailing slash on <code>base_url</code>.</li>
+<li><code>gpt-6.2-*</code> models reject <code>model_reasoning_effort = "none"</code>; keep <code>high</code> or <code>xhigh</code>.</li>
+<li>Chinese models (GLM, Kimi, DeepSeek, Qwen) are not served on the Responses endpoint, so they will not work in Codex; use a Chat Completions client for them.</li>
+<li>Claude models are not available on the OpenAI paths; use <a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Claude Code with <code>ANTHROPIC_BASE_URL</code></a> with the same key.</li></ul>
+<h2>Check it</h2>
+<pre><code>curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -X POST https://api.qcode.cc/openai/v1/responses -H &quot;Authorization: Bearer $KEY&quot;
+# 400 = path and key accepted (no body), 401 = bad key, 404 = wrong prefix</code></pre>
+<p>Docs: <a href="https://docs.qcode.cc/docs/getting-started/codex-quick-start">Codex quick start</a> · <a href="https://docs.qcode.cc/docs/getting-started/one-click-install">one-click install</a>. Troubleshooting any gateway: <a href="https://ethan-cur.github.io/llm-endpoint-check/">endpoint checker</a>.</p>
+<p><em>Facts checked against docs.qcode.cc on 2026-12-05. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>
+</main></body></html>

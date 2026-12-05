@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antigravity CLI (agy) with a custom Gemini endpoint: settings.json and env vars</title><meta name="description" content="Configure Google Antigravity CLI (agy) to use a custom Gemini-native endpoint: GOOGLE_GEMINI_BASE_URL, GEMINI_API_KEY, settings.json modelProvider and the exact model display name, plus the 404 fix.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <b>Antigravity</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">Team</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">Partner FAQ</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>Antigravity CLI (agy) with a custom Gemini endpoint</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>
+<h2>What agy accepts</h2>
+<ul><li>Custom endpoints speak the <strong>Gemini native protocol only</strong>. The <code>modelProvider</code> field accepts just <code>"gemini"</code>, so agy cannot be pointed at OpenAI-compatible or Anthropic endpoints.</li>
+<li>The credential comes from the <code>GEMINI_API_KEY</code> environment variable. <code>GOOGLE_API_KEY</code> is ignored and agy does not load <code>.env</code> files.</li>
+<li>The desktop Antigravity IDE (2.0) has no custom-provider setting. Only the CLI works with a custom endpoint.</li></ul>
+<h2>Config</h2>
+<p>Base URL <em>without</em> <code>/v1beta</code> (the client appends it):</p>
+<pre><code>export GOOGLE_GEMINI_BASE_URL=&quot;https://api.qcode.cc/gemini&quot;
+export GEMINI_API_KEY=&quot;cr_your_key&quot;</code></pre>
+<p><code>~/.gemini/antigravity-cli/settings.json</code> (Windows: <code>%USERPROFILE%\.gemini\antigravity-cli\settings.json</code>):</p>
+<pre><code>{
+  &quot;modelProvider&quot;: &quot;gemini&quot;,
+  &quot;model&quot;: &quot;Gemini 4 Neon (High)&quot;
+}</code></pre>
+<p>Use the display name exactly. <code>Gemini 4 Neon (Medium)</code>, <code>(XHigh)</code> and <code>(Low)</code> also work; they map to <code>/gemini/v1beta/models/gemini-4-neon:streamGenerateContent</code>.</p>
+<h2>Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td>404 on the first request</td><td><code>model</code> missing, or the raw id <code>gemini-4-neon</code> used. agy falls back to a default Gemini preview model that the endpoint does not serve.</td><td>Set <code>"model": "Gemini 4 Neon (High)"</code> together with <code>"modelProvider": "gemini"</code>.</td></tr>
+<tr><td>404 with <code>/v1beta/v1beta</code> in the URL</td><td><code>/v1beta</code> was put on the Base URL.</td><td>End the Base URL at <code>/gemini</code>.</td></tr>
+<tr><td>401</td><td>Key not read.</td><td>Export <code>GEMINI_API_KEY</code> (not <code>GOOGLE_API_KEY</code>) and open a new terminal.</td></tr>
+<tr><td>Want Claude or GPT in agy</td><td>Not possible through agy's custom endpoint.</td><td>Use Claude Code for Claude and Codex CLI for GPT; the same <code>cr_</code> key works on their paths.</td></tr>
+</tbody></table>
+<p>One-command setup for agy, Claude Code and Codex: <a href="https://docs.qcode.cc/docs/getting-started/one-click-install">one-click install</a>. Full page: <a href="https://docs.qcode.cc/docs/ide/antigravity">docs.qcode.cc Antigravity CLI</a>. Gemini CLI personal and Pro login plans stopped on 2026-06-18 (Google's announcement); an API-key setup like the one above is unaffected. More: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini setup overview</a>.</p>
+<p><em>Facts checked against docs.qcode.cc on 2026-12-05. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>
+</main></body></html>

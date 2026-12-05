@@ -17,12 +17,19 @@ Every config key is checked against the official [Claude Code env var docs](http
 
 Sources are in [`src/`](src/) (one Markdown file per language). `python3 src/make_site.py` regenerates the HTML pages (uses the `gh` CLI's GitHub Markdown API). Fixes and new translations are welcome as PRs.
 
+## More guides (2026-12)
+
+- Setup cheat sheet for Claude Code, Codex CLI, Antigravity CLI and OpenCode on one key, in 11 languages: [English](https://ethan-cur.github.io/claude-code-custom-base-url/guides/) · [中文](https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/) · [Türkçe](https://ethan-cur.github.io/claude-code-custom-base-url/guides/tr/) · [Tiếng Việt](https://ethan-cur.github.io/claude-code-custom-base-url/guides/vi/) · [日本語](https://ethan-cur.github.io/claude-code-custom-base-url/guides/ja/) · [Deutsch](https://ethan-cur.github.io/claude-code-custom-base-url/guides/de/) · [Español](https://ethan-cur.github.io/claude-code-custom-base-url/guides/es/) · [Indonesia](https://ethan-cur.github.io/claude-code-custom-base-url/guides/id/) · [Русский](https://ethan-cur.github.io/claude-code-custom-base-url/guides/ru/) · [Português](https://ethan-cur.github.io/claude-code-custom-base-url/guides/pt/) · [한국어](https://ethan-cur.github.io/claude-code-custom-base-url/guides/ko/)
+- [Antigravity CLI (agy)](https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/): `GOOGLE_GEMINI_BASE_URL`, `settings.json` and the 404 fix.
+- [OpenCode](https://ethan-cur.github.io/claude-code-custom-base-url/opencode/): anthropic / openai / google provider Base URLs and the `/v1beta` rule.
+- [Codex CLI](https://ethan-cur.github.io/claude-code-custom-base-url/codex/): custom provider `config.toml`, Responses API, auth.
+- [Team plan](https://ethan-cur.github.io/claude-code-custom-base-url/team/) and [partner FAQ](https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/): multi-seat and white-label explained.
+- Sources: `src/make_guides.py` and `src/guides_data.py` regenerate these pages and `sitemap.xml`. Translations are AI-assisted; English is the reference.
+
 ## Related tools
 
 - [Gemini setup guide](https://ethan-cur.github.io/claude-code-custom-base-url/gemini/): Antigravity CLI (`agy`), Gemini CLI, `@google/genai`, and OpenCode's `google` provider — including when `/v1beta` belongs on the Base URL.
 - [Partner / white-label overview](https://ethan-cur.github.io/claude-code-custom-base-url/reseller/): QCode reseller program (wholesale tiers, storefront, `rsk_` API). I run qcode.cc.
-
-
 - [claude-code-config-generator](https://ethan-cur.github.io/claude-code-config-generator/): generate the env vars, `settings.json` or `config.toml` for your endpoint in the browser.
 - [llm-endpoint-check](https://github.com/ethan-cur/llm-endpoint-check): zero-dependency CLI that tests `/models`, `/chat/completions`, `/responses` and `/v1/messages` with latency.
 
