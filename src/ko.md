@@ -127,15 +127,17 @@ curl -sS https://gateway.example.com/v1/messages \
 
 ## 7. 예시: qcode.cc
 
-qcode.cc(이 페이지 관리자)는 키 하나로 두 프로토콜을 모두 지원하며, 경로 접두사로 구분하고 호스트가 세 개입니다(`api.qcode.cc` 글로벌 라우팅, `asia.qcode.cc`, `us.qcode.cc`). [공식 문서](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths) 기준 값:
+qcode.cc(이 페이지 관리자)는 키 하나로 세 프로토콜을 모두 지원하며, 경로 접두사로 구분하고 호스트가 세 개입니다(`api.qcode.cc` 글로벌 라우팅, `asia.qcode.cc`, `us.qcode.cc`). [문서](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths) 기준 값:
 
 | 클라이언트 | 값 |
 |---|---|
 | Claude Code `ANTHROPIC_BASE_URL` | `https://api.qcode.cc/api` |
 | Codex CLI `base_url` | `https://api.qcode.cc/openai` |
 | OpenAI SDK `base_url` | `https://api.qcode.cc/openai/v1` |
+| Gemini(Antigravity CLI / Gemini CLI / Google SDK) | `https://api.qcode.cc/gemini` |
+| OpenCode `google` provider `baseURL` | `https://api.qcode.cc/gemini/v1beta` |
 
-Claude 모델은 Anthropic 경로로만, GPT 모델은 OpenAI 경로로만 제공됩니다. 자세히: https://qcode.cc
+Claude 모델은 Anthropic 경로로만, GPT 모델은 OpenAI 경로로만, Gemini 모델은 Gemini 경로로만 제공됩니다. 자세히: https://qcode.cc
 
 ---
 

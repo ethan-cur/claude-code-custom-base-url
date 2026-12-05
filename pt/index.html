@@ -192,7 +192,7 @@ curl -sS https://gateway.example.com/v1/messages \
 </tbody>
 </table></markdown-accessiblity-table>
 <h2>7. Exemplo: qcode.cc</h2>
-<p>O qcode.cc (mantenedor desta página) usa uma chave para os dois protocolos, com prefixos separados e três hosts (<code class="notranslate">api.qcode.cc</code> roteamento global, <code class="notranslate">asia.qcode.cc</code>, <code class="notranslate">us.qcode.cc</code>). Valores da <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">documentação oficial</a>:</p>
+<p>O qcode.cc (mantenedor desta página) usa uma chave para os três protocolos, com prefixos separados e três hosts (<code class="notranslate">api.qcode.cc</code> roteamento global, <code class="notranslate">asia.qcode.cc</code>, <code class="notranslate">us.qcode.cc</code>). Valores da <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">documentação oficial</a>:</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -213,9 +213,17 @@ curl -sS https://gateway.example.com/v1/messages \
 <td>SDK OpenAI <code class="notranslate">base_url</code></td>
 <td><code class="notranslate">https://api.qcode.cc/openai/v1</code></td>
 </tr>
+<tr>
+<td>Gemini (Antigravity CLI / Gemini CLI / SDK Google)</td>
+<td><code class="notranslate">https://api.qcode.cc/gemini</code></td>
+</tr>
+<tr>
+<td>OpenCode, provedor <code class="notranslate">google</code>, <code class="notranslate">baseURL</code></td>
+<td><code class="notranslate">https://api.qcode.cc/gemini/v1beta</code></td>
+</tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<p>Modelos Claude só pelo caminho Anthropic; modelos GPT só pelo caminho OpenAI. Mais: <a href="https://qcode.cc" rel="nofollow">https://qcode.cc</a></p>
+<p>Modelos Claude só pelo caminho Anthropic; modelos GPT só pelo caminho OpenAI; modelos Gemini só pelo caminho Gemini. Mais: <a href="https://qcode.cc" rel="nofollow">https://qcode.cc</a></p>
 <hr>
 <p>Mantido pela equipe que opera o <a href="https://qcode.cc" rel="nofollow">qcode.cc</a>, um relay de API para Claude Code e Codex CLI. Tudo, exceto a seção 7, vale para qualquer endpoint. Correções pelo <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a>. Contato: <a href="mailto:hi@qcode.cc">hi@qcode.cc</a> · Licença MIT</p>
 </main></body></html>

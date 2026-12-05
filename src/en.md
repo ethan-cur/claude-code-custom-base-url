@@ -127,15 +127,17 @@ Or run all checks with latency in one go: [llm-endpoint-check](https://github.co
 
 ## 7. Example: qcode.cc
 
-qcode.cc (maintainer of this page) uses one key for both protocols, with separate path prefixes and three hostnames (`api.qcode.cc` global routing, `asia.qcode.cc`, `us.qcode.cc`). Values from the [official docs](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths):
+qcode.cc (maintainer of this page) uses one key for three protocols, with separate path prefixes and three hostnames (`api.qcode.cc` global routing, `asia.qcode.cc`, `us.qcode.cc`). Values from the [docs](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths):
 
 | Client | Value |
 |---|---|
 | Claude Code `ANTHROPIC_BASE_URL` | `https://api.qcode.cc/api` |
 | Codex CLI `base_url` | `https://api.qcode.cc/openai` |
 | OpenAI SDK `base_url` | `https://api.qcode.cc/openai/v1` |
+| Gemini (Antigravity CLI / Gemini CLI / Google SDK) | `https://api.qcode.cc/gemini` |
+| OpenCode `google` provider `baseURL` | `https://api.qcode.cc/gemini/v1beta` |
 
-Claude models are served only on the Anthropic path, GPT models only on the OpenAI path. More: https://qcode.cc
+Claude models are served only on the Anthropic path, GPT models only on the OpenAI path, Gemini models only on the Gemini path. More: https://qcode.cc
 
 ---
 

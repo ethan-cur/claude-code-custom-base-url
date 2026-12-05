@@ -127,15 +127,17 @@ curl -sS https://gateway.example.com/v1/messages \
 
 ## 7. 示例：qcode.cc
 
-qcode.cc（本页维护方）一个 Key 同时支持两种协议，用不同路径前缀区分，有三个接入域名（`api.qcode.cc` 全球智能路由、`asia.qcode.cc` 亚洲、`us.qcode.cc` 北美 / 欧洲）。以下取自[官方文档](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths)：
+qcode.cc（本页维护方）一个 Key 同时支持三种协议，用不同路径前缀区分，有三个接入域名（`api.qcode.cc` 全球智能路由、`asia.qcode.cc` 亚洲、`us.qcode.cc` 北美 / 欧洲）。以下取自[文档](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths)：
 
 | 客户端 | 填写值 |
 |---|---|
 | Claude Code `ANTHROPIC_BASE_URL` | `https://api.qcode.cc/api` |
 | Codex CLI `base_url` | `https://api.qcode.cc/openai` |
 | OpenAI SDK `base_url` | `https://api.qcode.cc/openai/v1` |
+| Gemini（Antigravity CLI / Gemini CLI / Google SDK） | `https://api.qcode.cc/gemini` |
+| OpenCode 的 `google` provider `baseURL` | `https://api.qcode.cc/gemini/v1beta` |
 
-Claude 模型只能走 Anthropic 路径，GPT 模型只能走 OpenAI 路径。了解更多：https://qcode.cc
+Claude 模型只能走 Anthropic 路径，GPT 模型只能走 OpenAI 路径，Gemini 模型只能走 Gemini 路径。了解更多：https://qcode.cc
 
 ---
 

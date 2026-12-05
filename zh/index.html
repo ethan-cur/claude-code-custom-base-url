@@ -192,7 +192,7 @@ curl -sS https://gateway.example.com/v1/messages \
 </tbody>
 </table></markdown-accessiblity-table>
 <h2>7. 示例：qcode.cc</h2>
-<p>qcode.cc（本页维护方）一个 Key 同时支持两种协议，用不同路径前缀区分，有三个接入域名（<code class="notranslate">api.qcode.cc</code> 全球智能路由、<code class="notranslate">asia.qcode.cc</code> 亚洲、<code class="notranslate">us.qcode.cc</code> 北美 / 欧洲）。以下取自<a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">官方文档</a>：</p>
+<p>qcode.cc（本页维护方）一个 Key 同时支持三种协议，用不同路径前缀区分，有三个接入域名（<code class="notranslate">api.qcode.cc</code> 全球智能路由、<code class="notranslate">asia.qcode.cc</code> 亚洲、<code class="notranslate">us.qcode.cc</code> 北美 / 欧洲）。以下取自<a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">官方文档</a>：</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -213,9 +213,17 @@ curl -sS https://gateway.example.com/v1/messages \
 <td>OpenAI SDK <code class="notranslate">base_url</code></td>
 <td><code class="notranslate">https://api.qcode.cc/openai/v1</code></td>
 </tr>
+<tr>
+<td>Gemini（Antigravity CLI / Gemini CLI / Google SDK）</td>
+<td><code class="notranslate">https://api.qcode.cc/gemini</code></td>
+</tr>
+<tr>
+<td>OpenCode 的 <code class="notranslate">google</code> provider <code class="notranslate">baseURL</code></td>
+<td><code class="notranslate">https://api.qcode.cc/gemini/v1beta</code></td>
+</tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<p>Claude 模型只能走 Anthropic 路径，GPT 模型只能走 OpenAI 路径。了解更多：<a href="https://qcode.cc" rel="nofollow">https://qcode.cc</a></p>
+<p>Claude 模型只能走 Anthropic 路径，GPT 模型只能走 OpenAI 路径，Gemini 模型只能走 Gemini 路径。了解更多：<a href="https://qcode.cc" rel="nofollow">https://qcode.cc</a></p>
 <hr>
 <p>本页由 <a href="https://qcode.cc" rel="nofollow">qcode.cc</a>（面向 Claude Code 与 Codex CLI 的 API 中转服务）运营团队维护。除第 7 节外，内容适用于任何端点。欢迎在 <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a> 指正。联系：<a href="mailto:hi@qcode.cc">hi@qcode.cc</a> · MIT 许可证</p>
 </main></body></html>

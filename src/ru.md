@@ -127,15 +127,17 @@ curl -sS https://gateway.example.com/v1/messages \
 
 ## 7. Пример: qcode.cc
 
-qcode.cc (мейнтейнер этой страницы) использует один ключ для обоих протоколов, разные префиксы путей и три домена (`api.qcode.cc` — глобальная маршрутизация, `asia.qcode.cc`, `us.qcode.cc`). Значения из [официальной документации](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths):
+qcode.cc (мейнтейнер этой страницы) использует один ключ для трёх протоколов, разные префиксы путей и три домена (`api.qcode.cc` — глобальная маршрутизация, `asia.qcode.cc`, `us.qcode.cc`). Значения из [документации](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths):
 
 | Клиент | Значение |
 |---|---|
 | Claude Code `ANTHROPIC_BASE_URL` | `https://api.qcode.cc/api` |
 | Codex CLI `base_url` | `https://api.qcode.cc/openai` |
 | OpenAI SDK `base_url` | `https://api.qcode.cc/openai/v1` |
+| Gemini (Antigravity CLI / Gemini CLI / Google SDK) | `https://api.qcode.cc/gemini` |
+| OpenCode, провайдер `google`, `baseURL` | `https://api.qcode.cc/gemini/v1beta` |
 
-Модели Claude доступны только через Anthropic-путь, GPT — только через OpenAI-путь. Подробнее: https://qcode.cc
+Модели Claude доступны только через Anthropic-путь, GPT — только через OpenAI-путь, Gemini — только через путь Gemini. Подробнее: https://qcode.cc
 
 ---
 

@@ -192,7 +192,7 @@ curl -sS https://gateway.example.com/v1/messages \
 </tbody>
 </table></markdown-accessiblity-table>
 <h2>7. 예시: qcode.cc</h2>
-<p>qcode.cc(이 페이지 관리자)는 키 하나로 두 프로토콜을 모두 지원하며, 경로 접두사로 구분하고 호스트가 세 개입니다(<code class="notranslate">api.qcode.cc</code> 글로벌 라우팅, <code class="notranslate">asia.qcode.cc</code>, <code class="notranslate">us.qcode.cc</code>). <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">공식 문서</a> 기준 값:</p>
+<p>qcode.cc(이 페이지 관리자)는 키 하나로 세 프로토콜을 모두 지원하며, 경로 접두사로 구분하고 호스트가 세 개입니다(<code class="notranslate">api.qcode.cc</code> 글로벌 라우팅, <code class="notranslate">asia.qcode.cc</code>, <code class="notranslate">us.qcode.cc</code>). <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">공식 문서</a> 기준 값:</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -213,9 +213,17 @@ curl -sS https://gateway.example.com/v1/messages \
 <td>OpenAI SDK <code class="notranslate">base_url</code></td>
 <td><code class="notranslate">https://api.qcode.cc/openai/v1</code></td>
 </tr>
+<tr>
+<td>Gemini(Antigravity CLI / Gemini CLI / Google SDK)</td>
+<td><code class="notranslate">https://api.qcode.cc/gemini</code></td>
+</tr>
+<tr>
+<td>OpenCode <code class="notranslate">google</code> provider <code class="notranslate">baseURL</code></td>
+<td><code class="notranslate">https://api.qcode.cc/gemini/v1beta</code></td>
+</tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<p>Claude 모델은 Anthropic 경로로만, GPT 모델은 OpenAI 경로로만 제공됩니다. 자세히: <a href="https://qcode.cc" rel="nofollow">https://qcode.cc</a></p>
+<p>Claude 모델은 Anthropic 경로로만, GPT 모델은 OpenAI 경로로만, Gemini 모델은 Gemini 경로로만 제공됩니다. 자세히: <a href="https://qcode.cc" rel="nofollow">https://qcode.cc</a></p>
 <hr>
 <p>이 페이지는 Claude Code와 Codex CLI용 API 릴레이인 <a href="https://qcode.cc" rel="nofollow">qcode.cc</a> 운영팀이 관리합니다. 7절을 제외한 모든 내용은 어떤 엔드포인트에도 적용됩니다. 수정 제안은 <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a>로. 연락처: <a href="mailto:hi@qcode.cc">hi@qcode.cc</a> · MIT 라이선스</p>
 </main></body></html>

@@ -127,15 +127,17 @@ Ou rode tudo de uma vez, com latência: [llm-endpoint-check](https://github.com/
 
 ## 7. Exemplo: qcode.cc
 
-O qcode.cc (mantenedor desta página) usa uma chave para os dois protocolos, com prefixos separados e três hosts (`api.qcode.cc` roteamento global, `asia.qcode.cc`, `us.qcode.cc`). Valores da [documentação oficial](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths):
+O qcode.cc (mantenedor desta página) usa uma chave para os três protocolos, com prefixos separados e três hosts (`api.qcode.cc` roteamento global, `asia.qcode.cc`, `us.qcode.cc`). Valores da [documentação](https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths):
 
 | Cliente | Valor |
 |---|---|
 | Claude Code `ANTHROPIC_BASE_URL` | `https://api.qcode.cc/api` |
 | Codex CLI `base_url` | `https://api.qcode.cc/openai` |
 | SDK OpenAI `base_url` | `https://api.qcode.cc/openai/v1` |
+| Gemini (Antigravity CLI / Gemini CLI / SDK Google) | `https://api.qcode.cc/gemini` |
+| OpenCode, provedor `google`, `baseURL` | `https://api.qcode.cc/gemini/v1beta` |
 
-Modelos Claude só pelo caminho Anthropic; modelos GPT só pelo caminho OpenAI. Mais: https://qcode.cc
+Modelos Claude só pelo caminho Anthropic; modelos GPT só pelo caminho OpenAI; modelos Gemini só pelo caminho Gemini. Mais: https://qcode.cc
 
 ---
 
