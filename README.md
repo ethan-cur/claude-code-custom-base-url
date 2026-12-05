@@ -19,6 +19,10 @@ Sources are in [`src/`](src/) (one Markdown file per language). `python3 src/mak
 
 ## Related tools
 
+- [Gemini setup guide](https://ethan-cur.github.io/claude-code-custom-base-url/gemini/): Antigravity CLI (`agy`), Gemini CLI, `@google/genai`, and OpenCode's `google` provider — including when `/v1beta` belongs on the Base URL.
+- [Partner / white-label overview](https://ethan-cur.github.io/claude-code-custom-base-url/reseller/): QCode reseller program (wholesale tiers, storefront, `rsk_` API). I run qcode.cc.
+
+
 - [claude-code-config-generator](https://ethan-cur.github.io/claude-code-config-generator/): generate the env vars, `settings.json` or `config.toml` for your endpoint in the browser.
 - [llm-endpoint-check](https://github.com/ethan-cur/llm-endpoint-check): zero-dependency CLI that tests `/models`, `/chat/completions`, `/responses` and `/v1/messages` with latency.
 

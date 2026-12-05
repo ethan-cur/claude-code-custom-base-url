@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point Antigravity CLI, Gemini CLI, and OpenCode at a Gemini-compatible endpoint</title>
+<meta name="description" content="Set the Google Gemini base URL for Antigravity CLI (agy), Gemini CLI, the official @google/genai SDK, and OpenCode's google provider. Includes the /v1beta path rule and a curl check.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <b>Gemini setup</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">Reseller / white-label</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>Use a custom Gemini Base URL (Antigravity CLI, Gemini CLI, OpenCode)</h1>
+<p>How to point <strong>Google Antigravity CLI</strong> (<code>agy</code>), <strong>Gemini CLI</strong>, the official <code>@google/genai</code> SDK, and <strong>OpenCode</strong>'s <code>google</code> provider at a Gemini-native API endpoint. The usual mistake is whether <code>/v1beta</code> belongs on the Base URL.</p>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI, or Google). The command examples below use QCode's published paths; swap the host if you use another Gemini-compatible gateway. Full reference: <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">Endpoints and API paths</a> · <a href="https://docs.qcode.cc/docs/ide/antigravity">Antigravity CLI</a> · <a href="https://docs.qcode.cc/docs/ide/tool-compatibility">tool compatibility</a>.</p>
+
+<h2>1. Which Base URL to paste</h2>
+<p>The Gemini generateContent path is <code>/v1beta/models/{model}:generateContent</code>. Some clients append <code>/v1beta</code> themselves. If you also put it on the Base URL, the request becomes <code>/gemini/v1beta/v1beta/...</code> and returns 404.</p>
+<table>
+<thead><tr><th>Client</th><th>Setting</th><th>Base URL</th><th>Client then calls</th></tr></thead>
+<tbody>
+<tr><td>Antigravity CLI (<code>agy</code>), Gemini CLI, <code>@google/genai</code></td><td>Gemini base URL</td><td><code>https://api.qcode.cc/gemini</code></td><td><code>/v1beta/models/{model}:generateContent</code></td></tr>
+<tr><td>OpenCode <code>google</code> provider</td><td><code>provider.google.options.baseURL</code></td><td><code>https://api.qcode.cc/gemini/v1beta</code></td><td>it does <em>not</em> append <code>/v1beta</code></td></tr>
+</tbody>
+</table>
+<p>The same paths work on <code>https://asia.qcode.cc</code> and <code>https://us.qcode.cc</code>. Do not add a trailing slash on the Base URL. A QCode key starts with <code>cr_</code> and is not protocol-specific: the path you call decides the protocol (Anthropic, OpenAI, or Gemini).</p>
+<p>On QCode, Gemini models (currently <code>gemini-4-neon</code>) are available only on the Gemini path — not on <code>/api</code> or <code>/openai</code>. Claude stays on Anthropic; GPT stays on OpenAI. Live models and prices: <a href="https://qcode.cc/models">qcode.cc/models</a>. As of 2026-12-04, <code>gemini-4-neon</code> is listed at $3 / $15 per 1M tokens (implicit cache read $0.15, 1M context, service rate ×1.0). <code>gemini-4-carbon</code>, <code>gemini-4-argon</code>, and <code>gemini-4-hydrogen</code> are not listed.</p>
+
+<h2>2. Antigravity CLI, Gemini CLI, and the official SDK</h2>
+<p>Gemini CLI stopped serving personal / Pro login plans on 2026-06-18 (Google's announcement); API-key mode still works, and Antigravity CLI (<code>agy</code>) is the successor CLI. Configure the base URL without <code>/v1beta</code>:</p>
+<pre><code>export GOOGLE_GEMINI_BASE_URL="https://api.qcode.cc/gemini"
+export GEMINI_API_KEY="cr_your_key"
+export GEMINI_MODEL="gemini-4-neon"</code></pre>
+<p>For a one-command setup of Claude Code, Codex CLI, and Antigravity CLI together, use QCode's <a href="https://docs.qcode.cc/docs/getting-started/one-click-install">one-click install</a>.</p>
+
+<h2>3. OpenCode <code>google</code> provider</h2>
+<p>OpenCode does not append <code>/v1beta</code>, so the Base URL must include it:</p>
+<pre><code>{
+  "provider": {
+    "google": {
+      "options": {
+        "baseURL": "https://api.qcode.cc/gemini/v1beta"
+      }
+    }
+  }
+}</code></pre>
+<p>Put this in OpenCode's config (typically <code>~/.config/opencode/opencode.json</code>). If a 404 appears, check that you did not also add a second <code>/v1beta</code>.</p>
+
+<h2>4. curl check</h2>
+<p>A missing body should return HTTP 400 if the path and key are accepted, or 401 if the key is rejected. HTTP 404 means the prefix is wrong.</p>
+<pre><code>export KEY="cr_your_key"
+
+# model list
+curl -s "https://api.qcode.cc/gemini/v1beta/models" -H "x-goog-api-key: $KEY"
+
+# path check (no body on purpose)
+curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+  "https://api.qcode.cc/gemini/v1beta/models/gemini-4-neon:generateContent" \
+  -H "x-goog-api-key: $KEY"
+
+# a real ping
+curl -s "https://api.qcode.cc/gemini/v1beta/models/gemini-4-neon:generateContent" \
+  -H "x-goog-api-key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"contents":[{"parts":[{"text":"ping"}]}]}'</code></pre>
+
+<h2>5. Claude Code and Codex on the same key</h2>
+<p>The same <code>cr_</code> key can call the other two protocols by path:</p>
+<table>
+<thead><tr><th>Client</th><th>Base URL</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>https://api.qcode.cc/api</code></td><td><code>ANTHROPIC_BASE_URL</code>; do not add <code>/v1</code></td></tr>
+<tr><td>Codex CLI</td><td><code>https://api.qcode.cc/openai</code></td><td><code>base_url</code> plus <code>wire_api = "responses"</code></td></tr>
+<tr><td>OpenAI Chat Completions SDKs</td><td><code>https://api.qcode.cc/openai/v1</code></td><td>appends <code>/chat/completions</code></td></tr>
+</tbody>
+</table>
+<p>Step-by-step for those two clients: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/">custom Base URL guide</a>. Pricing (no free quota; personal plans from $9 / ¥63 for 30 days, usage packs from $4 / ¥26 for 7 days): <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>. Contact: hi@qcode.cc.</p>
+<p><em>Facts checked against QCode docs and models pages on 2026-12-04. I run qcode.cc.</em></p>
+</main></body></html>
