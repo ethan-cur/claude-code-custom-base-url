@@ -2,7 +2,7 @@
 
 How to point **Claude Code** and **Codex CLI** (and any OpenAI SDK) at an API relay, LLM gateway, corporate proxy or self-hosted router, plus a troubleshooting table for the errors people actually hit. Vendor-neutral; checked against the official docs in November 2026.
 
-Quick tools: [config generator](https://ethan-cur.github.io/claude-code-config-generator/) · [endpoint checker](https://ethan-cur.github.io/llm-endpoint-check/)
+Quick tools: [config generator](https://ethan-cur.github.io/claude-code-config-generator/) · [endpoint checker](https://ethan-cur.github.io/llm-endpoint-check/) · [troubleshooting](https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/) · [env vars](https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/) · [Cursor and Cline](https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/) · [evaluate a relay](https://ethan-cur.github.io/claude-code-custom-base-url/compare/)
 
 ## 1. Which URL goes where
 
@@ -12,7 +12,7 @@ Every client appends its own path to the Base URL. Most "it doesn't work" report
 |---|---|---|---|
 | Claude Code | `ANTHROPIC_BASE_URL` | `/v1/messages` | `https://gateway.example.com` (no `/v1`) |
 | Codex CLI | `base_url` in `[model_providers.<id>]` | `/responses` | `https://gateway.example.com/v1` |
-| OpenAI SDKs, Cursor, Cline (OpenAI mode) | `base_url` / `baseURL` / `OPENAI_BASE_URL` | `/chat/completions`, `/models` | `https://gateway.example.com/v1` |
+| OpenAI SDKs, [Cursor, Cline](https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/) (OpenAI mode) | `base_url` / `baseURL` / `OPENAI_BASE_URL` | `/chat/completions`, `/models` | `https://gateway.example.com/v1` |
 
 Your gateway's docs win over the "typical" column: some use their own prefixes (for example `/api` or `/openai`).
 
@@ -85,6 +85,9 @@ Notes:
 
 ## 4. OpenAI SDKs and other clients
 
+For Cursor and the Cline VS Code extension (OpenAI-compatible or Anthropic Base URL), see the [Cursor and Cline guide](https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/). To measure any relay yourself, see [how to evaluate a relay](https://ethan-cur.github.io/claude-code-custom-base-url/compare/).
+
+
 ```bash
 export OPENAI_BASE_URL="https://gateway.example.com/v1"
 export OPENAI_API_KEY="YOUR_API_KEY"
@@ -111,6 +114,8 @@ curl -sS https://gateway.example.com/v1/messages \
 Or run all checks with latency in one go: [llm-endpoint-check](https://github.com/ethan-cur/llm-endpoint-check).
 
 ## 6. Troubleshooting
+
+Longer checklist with exact snippets: [troubleshooting custom Base URL errors](https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/). Environment variable reference: [env vars](https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/).
 
 | Symptom | Likely cause | Fix |
 |---|---|---|

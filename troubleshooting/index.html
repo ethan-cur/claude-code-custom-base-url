@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix Claude Code and Codex CLI custom Base URL errors (401, 404, model not found)</title><meta name="description" content="Troubleshoot custom Base URL errors in Claude Code and Codex CLI: 401 vs ANTHROPIC_AUTH_TOKEN / ANTHROPIC_API_KEY, 404 and /v1/v1/, model not found, config.toml wire_api = responses, streaming timeouts and HTTPS_PROXY.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Custom Base URL guides">
+<meta property="og:title" content="Fix Claude Code and Codex CLI custom Base URL errors (401, 404, model not found)">
+<meta property="og:description" content="Troubleshoot custom Base URL errors in Claude Code and Codex CLI: 401 vs ANTHROPIC_AUTH_TOKEN / ANTHROPIC_API_KEY, 404 and /v1/v1/, model not found, config.toml wire_api = responses, streaming timeouts and HTTPS_PROXY.">
+<meta property="og:url" content="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Fix Claude Code and Codex CLI custom Base URL errors (401, 404, model not found)","description":"Troubleshoot custom Base URL errors in Claude Code and Codex CLI: 401 vs ANTHROPIC_AUTH_TOKEN / ANTHROPIC_API_KEY, 404 and /v1/v1/, model not found, config.toml wire_api = responses, streaming timeouts and HTTPS_PROXY.","inLanguage":"en","url":"https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/","mainEntityOfPage":{"@type":"WebPage","@id":"https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/"},"datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Ethan Lyu","url":"https://github.com/ethan-cur"},"publisher":{"@type":"Organization","name":"QCode","url":"https://qcode.cc","description":"Independent API service"},"isAccessibleForFree":true},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Custom Base URL guides","item":"https://ethan-cur.github.io/claude-code-custom-base-url/"},{"@type":"ListItem","position":2,"name":"Fix Claude Code and Codex CLI custom Base URL errors (401, 404, model not found)","item":"https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do I get 404 after setting ANTHROPIC_BASE_URL?","acceptedAnswer":{"@type":"Answer","text":"The usual cause is a wrong path prefix. Claude Code appends /v1/messages to ANTHROPIC_BASE_URL, so the value should not already end in /v1. A doubled /v1/v1/ or a trailing slash can also 404. Confirm with curl on the exact URL."}},{"@type":"Question","name":"What is the difference between ANTHROPIC_AUTH_TOKEN and ANTHROPIC_API_KEY?","acceptedAnswer":{"@type":"Answer","text":"Official Claude Code docs: ANTHROPIC_AUTH_TOKEN is sent as Authorization: Bearer \u003cvalue>. ANTHROPIC_API_KEY is sent as the X-Api-Key header and, when set, is used instead of a Claude subscription. Most third-party gateways expect the Bearer form. Use one unless the gateway documents both."}},{"@type":"Question","name":"Why does Codex fail with a wire_api or /chat/completions error?","acceptedAnswer":{"@type":"Answer","text":"Current Codex official docs accept only wire_api = \"responses\" (that is also the default). Codex posts to {base_url}/responses. A Chat-Completions-only gateway will not work. An old config with wire_api = \"chat\" should be updated."}},{"@type":"Question","name":"The request returns HTTP 200 but the body is HTML. Is the endpoint up?","acceptedAnswer":{"@type":"Answer","text":"Often no: many gateways serve a landing page on a prefix that is not an API route, or when no key is attached. Use a POST to the full API path with the key in the same shell, and expect JSON."}},{"@type":"Question","name":"Claude Code still bills my Anthropic subscription after I set a Base URL. Why?","acceptedAnswer":{"@type":"Answer","text":"The Base URL or key was not picked up. Official docs: a settings.json env value replaces the same variable from the shell in most sessions. Check both places, restart claude, and on Windows open a new terminal after setting User environment variables."}}]},{"@context":"https://schema.org","@type":"HowTo","name":"Diagnose a custom Base URL error in Claude Code or Codex CLI","description":"Test the gateway with curl, confirm the path the client appends, check the auth header, then fix config.toml or environment variables.","step":[{"@type":"HowToStep","position":1,"name":"Test the endpoint with curl","text":"POST the exact path your client uses (Claude Code: {base}/v1/messages, Codex: {base}/responses, OpenAI SDKs: {base}/chat/completions). A healthy API returns JSON, not an HTML page. Note the HTTP status and whether a redirect occurred."},{"@type":"HowToStep","position":2,"name":"Match the path prefix","text":"Claude Code's ANTHROPIC_BASE_URL should not include /v1. Codex and most OpenAI SDKs usually do include /v1, unless the gateway documents a different prefix such as /api or /openai."},{"@type":"HowToStep","position":3,"name":"Match the credential header","text":"ANTHROPIC_AUTH_TOKEN is sent as Authorization: Bearer. ANTHROPIC_API_KEY is sent as X-Api-Key. For Codex, use env_key or requires_openai_auth plus auth.json — not both."},{"@type":"HowToStep","position":4,"name":"Use a model ID served on that protocol","text":"Get IDs from GET /models, and do not send a Claude model to an OpenAI Chat Completions path (or the reverse) unless the gateway documents that mapping."},{"@type":"HowToStep","position":5,"name":"Check where the client actually reads config","text":"Claude Code: shell vs ~/.claude/settings.json env. Codex: put model_providers in ~/.codex/config.toml; a project-local file cannot override those keys."}],"url":"https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/"}]</script>
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet</a> · <b>Troubleshooting</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">Env vars</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">Cursor / Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/">Compare</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">Team</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">Partner FAQ</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>Fix Claude Code and Codex CLI custom Base URL errors</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>
+
+<p>A short table also lives on the <a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a>. This page is the longer checklist: exact snippets, official variable names, and the order to test in. I run qcode.cc, an independent API service; examples use QCode paths you can swap for any compatible gateway.</p>
+<p>Sources: <a href="https://code.claude.com/docs/en/env-vars">Claude Code environment variables</a>, <a href="https://learn.chatgpt.com/docs/config-file/config-advanced">Codex advanced configuration</a>, <a href="https://learn.chatgpt.com/docs/config-file/config-reference">Codex configuration reference</a>, and <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">QCode endpoints and API paths</a> (for the worked example only).</p>
+
+<h2>1. Test the endpoint before blaming the client</h2>
+<p>Run these in the same terminal you will launch the tool from, so the key is actually set. Or use <a href="https://github.com/ethan-cur/llm-endpoint-check">llm-endpoint-check</a>, which reports status, content type, redirects and time to first byte in one pass.</p>
+<pre><code># Replace the host with your gateway. A useful result is JSON (401/400/200), not HTML.
+KEY=&quot;YOUR_API_KEY&quot;
+
+# Anthropic path (what Claude Code calls). Base URL should NOT include /v1.
+curl -sS -D- -o /tmp/cc-body -X POST &quot;$ANTHROPIC_BASE_URL/v1/messages&quot; \
+  -H &quot;Authorization: Bearer $KEY&quot; -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;content-type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;MODEL_ID&quot;,&quot;max_tokens&quot;:16,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;ping&quot;}]}&#x27;
+head -n 20 /tmp/cc-body
+
+# OpenAI Chat Completions (SDKs, Cursor, Cline OpenAI-compatible). Base URL usually includes /v1.
+curl -sS &quot;$OPENAI_BASE_URL/models&quot; -H &quot;Authorization: Bearer $KEY&quot;
+
+# Codex CLI Responses API. Codex posts to {base_url}/responses.
+curl -sS -o /dev/null -w &#x27;%{http_code} %{content_type}\n&#x27; -X POST &quot;$CODEX_BASE_URL/responses&quot; \
+  -H &quot;Authorization: Bearer $KEY&quot; -H &quot;content-type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;MODEL_ID&quot;,&quot;input&quot;:&quot;ping&quot;}&#x27; </code></pre>
+<p>How to read the result:</p>
+<ul>
+<li>JSON plus <code>401</code> / <code>400</code> usually means the path is reachable (missing or invalid key, or missing body).</li>
+<li>JSON plus <code>200</code> on <code>GET /models</code> or a small completion means the path and key work.</li>
+<li>HTML with HTTP 200 means you hit a landing page, not an API route — or the key was not sent.</li>
+<li>A <code>301</code> / <code>302</code> is a problem: many clients drop the POST body on a redirect. Use the final <code>https</code> URL, with no redirect.</li>
+<li><code>404</code> is almost always the prefix (missing, doubled <code>/v1</code>, or a trailing slash).</li>
+</ul>
+
+<h2>2. 404 and <code>/v1/v1/</code> — wrong path prefix</h2>
+<p>Every client appends its own path. The Base URL is the prefix only.</p>
+<table><thead><tr><th>Client</th><th>Setting</th><th>Client appends</th><th>Typical Base URL</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td><code>ANTHROPIC_BASE_URL</code></td><td><code>/v1/messages</code></td><td><code>https://gateway.example.com</code> (no <code>/v1</code>)</td></tr>
+<tr><td>Codex CLI</td><td><code>base_url</code> in <code>[model_providers.&lt;id&gt;]</code></td><td><code>/responses</code></td><td><code>https://gateway.example.com/v1</code></td></tr>
+<tr><td>OpenAI SDKs, Cursor, Cline (OpenAI Compatible)</td><td><code>base_url</code> / Base URL</td><td><code>/chat/completions</code>, <code>/models</code></td><td>usually <code>https://gateway.example.com/v1</code></td></tr>
+</tbody></table>
+<p>Your gateway's docs win over the typical column. QCode, for example, uses <code>https://api.qcode.cc/api</code> for Claude Code (the client then calls <code>/api/v1/messages</code>) and <code>https://api.qcode.cc/openai</code> for Codex (which calls <code>/openai/responses</code>; QCode treats that as equivalent to <code>/openai/v1/responses</code>).</p>
+<p>If the error URL contains <code>/v1/v1/</code>, remove <code>/v1</code> from the Base URL. Do not add a trailing slash — that can produce <code>//v1/messages</code>.</p>
+
+<h2>3. 401 and <code>invalid x-api-key</code> — the wrong header or an unset key</h2>
+<p>From the official Claude Code list:</p>
+<ul>
+<li><code>ANTHROPIC_AUTH_TOKEN</code> — value is sent as <code>Authorization: Bearer &lt;value&gt;</code>. This is what most relays expect.</li>
+<li><code>ANTHROPIC_API_KEY</code> — sent as <code>X-Api-Key</code>. When set, Claude Code uses this key instead of a Claude Pro / Max / Team / Enterprise subscription (in <code>-p</code> mode always; in interactive mode after you approve the key once). To go back to the subscription, <code>unset ANTHROPIC_API_KEY</code>.</li>
+</ul>
+<p>Set only one of those two unless the gateway documents both. Check for quotes, spaces or a truncated key. Confirm with <code>echo "$ANTHROPIC_AUTH_TOKEN"</code> in the <em>same</em> shell. A settings-file <code>env</code> value replaces the shell value in most sessions (see <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">environment variables</a>).</p>
+<pre><code>export ANTHROPIC_BASE_URL=&quot;https://gateway.example.com&quot;   # no /v1, no trailing slash
+export ANTHROPIC_AUTH_TOKEN=&quot;YOUR_API_KEY&quot;               # Authorization: Bearer …
+# If the gateway wants X-Api-Key instead, unset AUTH_TOKEN and use:
+# export ANTHROPIC_API_KEY=&quot;YOUR_API_KEY&quot;
+# optional:
+# export ANTHROPIC_MODEL=&quot;claude-opus-5-5&quot;
+# export API_TIMEOUT_MS=&quot;1200000&quot;</code></pre>
+<p>Or <code>~/.claude/settings.json</code>, which applies however <code>claude</code> is launched (terminal, VS Code, JetBrains):</p>
+<pre><code>{
+  &quot;env&quot;: {
+    &quot;ANTHROPIC_BASE_URL&quot;: &quot;https://gateway.example.com&quot;,
+    &quot;ANTHROPIC_AUTH_TOKEN&quot;: &quot;YOUR_API_KEY&quot;,
+    &quot;API_TIMEOUT_MS&quot;: &quot;1200000&quot;
+  }
+}</code></pre>
+
+<h2>4. <code>model not found</code> / model not available on this endpoint</h2>
+<p>The ID is wrong, retired, or not served on that protocol. List models with <code>GET /models</code> (or the gateway's model page) and use an ID from that list, exactly.</p>
+<p>On QCode this is a protocol mismatch, not a bad key: Claude models are served only on the Anthropic path, GPT models only on the OpenAI path, Gemini models only on the Gemini path. A <code>claude-*</code> ID sent to <code>/openai/v1/chat/completions</code> returns <code>model_not_available_on_endpoint</code> even with an invalid key — so do not treat that error as an auth failure. Details: <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">endpoints and API paths</a>. Live IDs: <a href="https://qcode.cc/en/models">qcode.cc/en/models</a>.</p>
+<p>For a gateway-specific Claude ID that is not a built-in alias, official Claude Code docs provide <code>ANTHROPIC_CUSTOM_MODEL_OPTION</code> so the ID appears in the <code>/model</code> picker.</p>
+
+<h2>5. Codex CLI: the <code>config.toml</code> provider block</h2>
+<p>Official docs: define a custom provider under <code>[model_providers.&lt;id&gt;]</code> and point <code>model_provider</code> at that id. Reserved IDs you must not use: <code>openai</code>, <code>ollama</code>, <code>lmstudio</code>, <code>amazon-bedrock</code>, <code>amazon-bedrock-runtime</code>, and <code>gcp</code>.</p>
+<pre><code># ~/.codex/config.toml  (user-level — not a project .codex/config.toml)
+model_provider = &quot;mygateway&quot;
+model = &quot;MODEL_ID&quot;
+
+[model_providers.mygateway]
+name = &quot;mygateway&quot;
+base_url = &quot;https://gateway.example.com/v1&quot;
+wire_api = &quot;responses&quot;
+env_key = &quot;MYGATEWAY_API_KEY&quot;
+request_max_retries = 4
+stream_max_retries = 5
+stream_idle_timeout_ms = 300000</code></pre>
+<p>Then <code>export MYGATEWAY_API_KEY="YOUR_API_KEY"</code> and run <code>codex</code>.</p>
+<ul>
+<li><code>wire_api</code> — official reference: the only supported value is <code>responses</code>, and that is the default if omitted. Current Codex posts <code>POST {base_url}/responses</code>. Chat-Completions-only gateways will not work. If an old file still has <code>wire_api = "chat"</code>, change it.</li>
+<li>Auth — use <code>env_key</code>, <em>or</em> <code>requires_openai_auth = true</code> plus <code>~/.codex/auth.json</code> containing <code>{"OPENAI_API_KEY": "YOUR_API_KEY"}</code>. Official docs also warn not to combine command-backed <code>[model_providers.&lt;id&gt;.auth]</code> with <code>env_key</code>, <code>experimental_bearer_token</code>, or <code>requires_openai_auth</code>.</li>
+<li>Where the file lives — user-level config is <code>~/.codex/config.toml</code>. Official reference: a project-local <code>.codex/config.toml</code> cannot override <code>model_provider</code>, <code>model_providers</code>, or <code>openai_base_url</code>. Put the provider block in the user-level file.</li>
+</ul>
+<p>QCode worked example (one method only — here <code>requires_openai_auth</code> + <code>auth.json</code>):</p>
+<pre><code># ~/.codex/config.toml
+model_provider = &quot;qcode&quot;
+model = &quot;gpt-6.2-sol&quot;
+
+[model_providers.qcode]
+name = &quot;qcode&quot;
+base_url = &quot;https://api.qcode.cc/openai&quot;
+wire_api = &quot;responses&quot;
+requires_openai_auth = true
+
+# ~/.codex/auth.json
+# { &quot;OPENAI_API_KEY&quot;: &quot;cr_your_key&quot; }</code></pre>
+<p>More: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex CLI page</a>.</p>
+
+<h2>6. Streaming stalls and timeouts</h2>
+<p>If the first token never arrives, or the stream dies after a long pause, raise the documented idle and header timeouts rather than inventing client flags.</p>
+<pre><code># Claude Code — official names from the env-vars docs
+export API_TIMEOUT_MS=&quot;1200000&quot;            # time to receive response headers (default 600000)
+export API_FORCE_IDLE_TIMEOUT=&quot;0&quot;          # turn off the 5-minute body-idle abort on a slow stream
+# optional finer control (byte-level watchdog, 10s–30min, Claude Code v2.1.210+)
+# export CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS=&quot;600000&quot;
+
+# Codex CLI — official [model_providers] keys
+# stream_idle_timeout_ms = 600000
+# stream_max_retries = 8
+# request_max_retries = 6</code></pre>
+<ul>
+<li><code>API_TIMEOUT_MS</code> (Claude Code): milliseconds allowed for each attempt to receive response <em>headers</em>. It does not cap how long a stream may run after that. Official default 600000 (10 minutes). Increase it on a slow network or proxy. <code>0</code> removes this limit (Claude Code v2.1.305+); a non-streaming local attempt still times out after 300 seconds.</li>
+<li><code>API_FORCE_IDLE_TIMEOUT</code>: official docs describe a 5-minute body-idle abort that is active on providers other than the direct Anthropic API (and some AWS paths). Set to <code>0</code> to turn that abort off when a slow gateway pauses longer than five minutes between chunks. Stream watchdogs can still abort a long silent pause; <code>CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS</code> (v2.1.210+, clamped between 10 seconds and 30 minutes) adjusts the byte-level watchdog. Official docs also mention <code>CLAUDE_STREAM_IDLE_TIMEOUT_MS</code> as the event-level counterpart.</li>
+<li>Codex official defaults: <code>request_max_retries</code> 4, <code>stream_max_retries</code> 5, <code>stream_idle_timeout_ms</code> 300000 (5 minutes). Raise <code>stream_idle_timeout_ms</code> if SSE goes idle on a slow path.</li>
+</ul>
+<p>If every request hangs, try another region hostname of the same gateway, or check a corporate proxy (next section). <code>429</code> is a rate limit; <code>402</code> is usually quota — wait, lower concurrency, or top up. Neither is a path bug.</p>
+
+<h2>7. Corporate proxy (<code>HTTPS_PROXY</code>)</h2>
+<p>Claude Code's official env-vars list documents <code>HTTPS_PROXY</code> / <code>https_proxy</code> in the description of <code>CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR</code>: Claude Code reads that variable, and by default it can repair a bare <code>host:port</code> value that is missing a scheme. Set a full URL if your network requires a proxy:</p>
+<pre><code>export HTTPS_PROXY=&quot;http://proxy.example.com:8080&quot;\n# optional, if the repair of a bare host:port is in the way:\n# export CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR=1</code></pre>
+<p>If the gateway itself rejects requests because of pre-release <code>anthropic-beta</code> headers or unexpected body fields, official docs offer <code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1</code> to strip those. If a mid-stream failure plus a non-streaming fallback causes duplicate tool runs through a proxy, <code>CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK=1</code> turns that fallback off.</p>
+
+<h2>8. Claude Code still uses the subscription, or settings "do nothing"</h2>
+<ul>
+<li>Official precedence: when the same variable is set in the shell and in a settings file <code>env</code> block, the settings file value applies in most sessions. If an export "does nothing", look in <code>~/.claude/settings.json</code>, <code>.claude/settings.json</code>, and <code>.claude/settings.local.json</code>.</li>
+<li>On Windows, User-level environment variables apply only after you open a new terminal.</li>
+<li>A running session may keep a startup value for some features; relaunch <code>claude</code> after a change.</li>
+<li>As of Claude Code v2.1.196, Remote Control is disabled when <code>ANTHROPIC_BASE_URL</code> points at a host other than <code>api.anthropic.com</code>. That is documented behavior, not a misconfiguration.</li>
+</ul>
+<p>QCode worked example:</p>
+<pre><code>export ANTHROPIC_BASE_URL=&quot;https://api.qcode.cc/api&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;cr_your_key&quot;</code></pre>
+
+<h2>Related pages</h2>
+<p><a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">Environment variable reference</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">Cursor and Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/">How to evaluate a relay</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Setup cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a></p>
+
+<p><em>Facts checked against docs.qcode.cc on 2026-12-05. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>
+</main></body></html>

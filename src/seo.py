@@ -39,6 +39,10 @@ CRUMB_LABELS = {
     "partner-faq": "Partner FAQ",
     "gemini": "Gemini setup",
     "reseller": "Partner program",
+    "troubleshooting": "Troubleshooting",
+    "env-vars": "Environment variables",
+    "cursor-cline": "Cursor and Cline",
+    "compare": "Evaluate a relay",
 }
 
 
@@ -98,6 +102,29 @@ def tech_article(title, desc, canonical, lang):
     }
 
 
+def howto_page(name, desc, steps, url=None):
+    """steps: list of (name, text)."""
+    out = {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": name,
+        "description": desc,
+        "step": [
+            {
+                "@type": "HowToStep",
+                "position": i + 1,
+                "name": n,
+                "text": txt,
+            }
+            for i, (n, txt) in enumerate(steps)
+            if (n or "").strip() and (txt or "").strip()
+        ],
+    }
+    if url:
+        out["url"] = url
+    return out if out["step"] else None
+
+
 def faq_page(pairs):
     """pairs: list of (question, answer_plain_text)."""
     entities = []
@@ -141,7 +168,7 @@ def _strip_tags(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def head_extras(title, desc, canonical, lang, alternates=None, faq=None, add_self_hreflang=False):
+def head_extras(title, desc, canonical, lang, alternates=None, faq=None, howto=None, add_self_hreflang=False):
     E = html.escape
     og_locale = OG_LOCALE.get(lang, "en_US")
     parts = []
@@ -168,6 +195,8 @@ def head_extras(title, desc, canonical, lang, alternates=None, faq=None, add_sel
     graph = [tech_article(title, desc, canonical, lang), breadcrumbs(canonical, title)]
     if faq:
         graph.append(faq)
+    if howto:
+        graph.append(howto)
     ld = json.dumps(graph, ensure_ascii=False, separators=(",", ":"))
     ld = ld.replace("<", "\\u003c")
     parts.append(f'<script type="application/ld+json">{ld}</script>')

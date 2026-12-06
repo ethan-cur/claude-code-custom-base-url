@@ -5,6 +5,7 @@ import html, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from guides_data import T, LANGS, NAMES, BASE
 from seo import extract_faq_pairs, faq_page, head_extras
+from topic_pages import register as register_topic_pages
 E = html.escape
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATE = "2026-12-05"
@@ -58,12 +59,12 @@ ROWS = [("Claude Code","ANTHROPIC_BASE_URL","https://api.qcode.cc/api"),
 
 def pre(s): return f"<pre><code>{E(s)}</code></pre>"
 
-def page(title, desc, canonical, body, alternates=None, lang="en", faq=None):
+def page(title, desc, canonical, body, alternates=None, lang="en", faq=None, howto=None):
     alt = ""
     if alternates:
         for l, u in alternates: alt += f'<link rel="alternate" hreflang="{l}" href="{u}">\n'
         alt += f'<link rel="alternate" hreflang="x-default" href="{alternates[0][1]}">\n'
-    extras = head_extras(title, desc, canonical, lang, alternates=alternates, faq=faq, add_self_hreflang=not alternates)
+    extras = head_extras(title, desc, canonical, lang, alternates=alternates, faq=faq, howto=howto, add_self_hreflang=not alternates)
     return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical}">
@@ -100,7 +101,7 @@ for lang in LANGS:
 <h2>{t['h_check']}</h2><p>{t['p_check']}</p>{pre(CURL)}
 <h2>{t['h_team']}</h2><p>{t['p_team']}</p>
 <h2>{t['h_partner']}</h2><p>{t['p_partner'].replace('__B__', BASE)}</p>
-<p>{t['more']}: <a href="{BASE}/gemini/">Gemini</a> · <a href="{BASE}/antigravity/">Antigravity CLI</a> · <a href="{BASE}/opencode/">OpenCode</a> · <a href="{BASE}/codex/">Codex</a> · <a href="https://docs.qcode.cc">docs.qcode.cc</a></p>
+<p>{t['more']}: <a href="{BASE}/troubleshooting/">Troubleshooting</a> · <a href="{BASE}/env-vars/">Env vars</a> · <a href="{BASE}/cursor-cline/">Cursor / Cline</a> · <a href="{BASE}/compare/">Evaluate a relay</a> · <a href="{BASE}/gemini/">Gemini</a> · <a href="{BASE}/antigravity/">Antigravity CLI</a> · <a href="{BASE}/opencode/">OpenCode</a> · <a href="{BASE}/codex/">Codex</a> · <a href="https://docs.qcode.cc">docs.qcode.cc</a></p>
 <p><em>{t['foot']}</em></p>{ai}'''
     rel = "guides/index.html" if lang == "en" else f"guides/{lang}/index.html"
     write(rel, page(t["title"], t["desc"], url_of(lang), body, alts, lang))
@@ -108,18 +109,19 @@ for lang in LANGS:
 
 # ---------- English deep-dive pages ----------
 def en_nav(cur):
-    items = [("", "Base URL guide"), ("guides/", "Cheat sheet"), ("gemini/", "Gemini"), ("antigravity/", "Antigravity"), ("opencode/", "OpenCode"), ("codex/", "Codex"), ("team/", "Team"), ("partner-faq/", "Partner FAQ")]
+    items = [("", "Base URL guide"), ("guides/", "Cheat sheet"), ("troubleshooting/", "Troubleshooting"), ("env-vars/", "Env vars"), ("cursor-cline/", "Cursor / Cline"), ("gemini/", "Gemini"), ("antigravity/", "Antigravity"), ("opencode/", "OpenCode"), ("codex/", "Codex"), ("compare/", "Compare"), ("team/", "Team"), ("partner-faq/", "Partner FAQ")]
     out = []
     for path, label in items:
         out.append(f"<b>{label}</b>" if path == cur else f'<a href="{BASE}/{path}">{label}</a>')
     return "<nav>" + " · ".join(out) + f' · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>'
 DISC = '<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>'
 FOOT = f'<p><em>Facts checked against docs.qcode.cc on {DATE}. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>'
-def en_page(rel, title, desc, h1, inner):
+def en_page(rel, title, desc, h1, inner, faq=None, howto=None):
     cur = rel.replace("index.html", "")
     body = f"{en_nav(cur)}\n<h1>{h1}</h1>\n{DISC}\n{inner}\n{FOOT}"
-    faq = faq_page(extract_faq_pairs(inner)) if "partner-faq" in rel else None
-    write(rel, page(title, desc, f"{BASE}/{cur}", body, faq=faq))
+    if faq is None and "partner-faq" in rel:
+        faq = faq_page(extract_faq_pairs(inner))
+    write(rel, page(title, desc, f"{BASE}/{cur}", body, faq=faq, howto=howto))
     URLS.append(f"{BASE}/{cur}")
 
 en_page("antigravity/index.html",
@@ -236,6 +238,9 @@ en_page("partner-faq/index.html",
 <h2>How do I sign up?</h2>
 <p>The reseller site describes a self-serve flow at <a href="https://reseller.qcode.cc/onboarding">reseller.qcode.cc/onboarding</a>; some main-site pages still mention an email review. Try the no-login <a href="https://reseller.qcode.cc/demo">demo</a> first. Contact: hi@qcode.cc.</p>
 <p>Overview page: <a href="{BASE}/reseller/">partner / white-label overview</a>. Long-form guide: <a href="https://qcode.cc/en/ai-api-whitelabel-reseller-storefront-openapi-guide">qcode.cc guide</a>. Team use instead of resale: <a href="{BASE}/team/">team plan</a>.</p>''')
+
+# ---------- search-intent topic pages ----------
+register_topic_pages(en_page, pre, BASE)
 
 # ---------- sitemap ----------
 URLS += [f"{BASE}/gemini/", f"{BASE}/reseller/"]

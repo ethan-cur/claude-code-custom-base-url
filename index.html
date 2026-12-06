@@ -22,11 +22,10 @@
 a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
 code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
 td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
-<body><main><nav><b>English</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/" hreflang="zh">中文</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/ru/" hreflang="ru">Русский</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/pt/" hreflang="pt">Português</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/ko/" hreflang="ko">한국어</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini setup</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">Reseller</a></nav>
+<body><main><nav><b>English</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/" hreflang="zh">中文</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/ru/" hreflang="ru">Русский</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/pt/" hreflang="pt">Português</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/ko/" hreflang="ko">한국어</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
 <h1>Use Claude Code and Codex CLI with a custom Base URL</h1>
 <p>How to point <strong>Claude Code</strong> and <strong>Codex CLI</strong> (and any OpenAI SDK) at an API relay, LLM gateway, corporate proxy or self-hosted router, plus a troubleshooting table for the errors people actually hit. Vendor-neutral; checked against the official docs in November 2026.</p>
-<p>Quick tools: <a href="https://ethan-cur.github.io/claude-code-config-generator/" rel="nofollow">config generator</a> · <a href="https://ethan-cur.github.io/llm-endpoint-check/" rel="nofollow">endpoint checker</a></p>
-<p>Also: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini setup (Antigravity / OpenCode)</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">partner / white-label overview</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">cheat sheet in 11 languages</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity CLI</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">team plan</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">partner FAQ</a>.</p>
+<p>Quick tools: <a href="https://ethan-cur.github.io/claude-code-config-generator/" rel="nofollow">config generator</a> · <a href="https://ethan-cur.github.io/llm-endpoint-check/" rel="nofollow">endpoint checker</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/" rel="nofollow">troubleshooting</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/" rel="nofollow">env vars</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/" rel="nofollow">Cursor and Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/" rel="nofollow">evaluate a relay</a></p>
 <h2>1. Which URL goes where</h2>
 <p>Every client appends its own path to the Base URL. Most "it doesn't work" reports are a wrong prefix.</p>
 <markdown-accessiblity-table><table role="table">
@@ -52,7 +51,7 @@ td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background
 <td><code class="notranslate">https://gateway.example.com/v1</code></td>
 </tr>
 <tr>
-<td>OpenAI SDKs, Cursor, Cline (OpenAI mode)</td>
+<td>OpenAI SDKs, <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/" rel="nofollow">Cursor, Cline</a> (OpenAI mode)</td>
 <td><code class="notranslate">base_url</code> / <code class="notranslate">baseURL</code> / <code class="notranslate">OPENAI_BASE_URL</code></td>
 <td><code class="notranslate">/chat/completions</code>, <code class="notranslate">/models</code></td>
 <td><code class="notranslate">https://gateway.example.com/v1</code></td>
@@ -127,6 +126,7 @@ codex</pre></div>
 <li>Provider IDs <code class="notranslate">openai</code>, <code class="notranslate">ollama</code> and <code class="notranslate">lmstudio</code> are reserved. To only move the built-in OpenAI provider to a proxy, the official docs offer <code class="notranslate">openai_base_url = "..."</code> instead.</li>
 </ul>
 <h2>4. OpenAI SDKs and other clients</h2>
+<p>For Cursor and the Cline VS Code extension (OpenAI-compatible or Anthropic Base URL), see the <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/" rel="nofollow">Cursor and Cline guide</a>. To measure any relay yourself, see <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/" rel="nofollow">how to evaluate a relay</a>.</p>
 <div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-k">export</span> OPENAI_BASE_URL=<span class="pl-s"><span class="pl-pds">"</span>https://gateway.example.com/v1<span class="pl-pds">"</span></span>
 <span class="pl-k">export</span> OPENAI_API_KEY=<span class="pl-s"><span class="pl-pds">"</span>YOUR_API_KEY<span class="pl-pds">"</span></span></pre></div>
 <div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">from</span> <span class="pl-s1">openai</span> <span class="pl-k">import</span> <span class="pl-v">OpenAI</span>
@@ -142,6 +142,7 @@ curl -sS https://gateway.example.com/v1/messages \
   -d <span class="pl-s"><span class="pl-pds">'</span>{"model":"MODEL_ID","max_tokens":16,"messages":[{"role":"user","content":"ping"}]}<span class="pl-pds">'</span></span></pre></div>
 <p>Or run all checks with latency in one go: <a href="https://github.com/ethan-cur/llm-endpoint-check">llm-endpoint-check</a>.</p>
 <h2>6. Troubleshooting</h2>
+<p>Longer checklist with exact snippets: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/" rel="nofollow">troubleshooting custom Base URL errors</a>. Environment variable reference: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/" rel="nofollow">env vars</a>.</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>
@@ -204,7 +205,7 @@ curl -sS https://gateway.example.com/v1/messages \
 </tbody>
 </table></markdown-accessiblity-table>
 <h2>7. Example: qcode.cc</h2>
-<p>qcode.cc (maintainer of this page) uses one key for three protocols, with separate path prefixes and three hostnames (<code class="notranslate">api.qcode.cc</code> global routing, <code class="notranslate">asia.qcode.cc</code>, <code class="notranslate">us.qcode.cc</code>). Values from the <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">official docs</a>:</p>
+<p>qcode.cc (maintainer of this page) uses one key for three protocols, with separate path prefixes and three hostnames (<code class="notranslate">api.qcode.cc</code> global routing, <code class="notranslate">asia.qcode.cc</code>, <code class="notranslate">us.qcode.cc</code>). Values from the <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths" rel="nofollow">docs</a>:</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>

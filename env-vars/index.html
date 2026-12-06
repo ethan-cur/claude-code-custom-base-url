@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code, Codex CLI, Gemini CLI and OpenCode environment variables for a custom endpoint</title><meta name="description" content="Reference table of environment variables and config keys for third-party API endpoints: ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, Codex config.toml model_providers, GOOGLE_GEMINI_BASE_URL, OpenCode settings.baseURL. Cited from official docs.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Custom Base URL guides">
+<meta property="og:title" content="Claude Code, Codex CLI, Gemini CLI and OpenCode environment variables for a custom endpoint">
+<meta property="og:description" content="Reference table of environment variables and config keys for third-party API endpoints: ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, Codex config.toml model_providers, GOOGLE_GEMINI_BASE_URL, OpenCode settings.baseURL. Cited from official docs.">
+<meta property="og:url" content="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude Code, Codex CLI, Gemini CLI and OpenCode environment variables for a custom endpoint","description":"Reference table of environment variables and config keys for third-party API endpoints: ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN, Codex config.toml model_providers, GOOGLE_GEMINI_BASE_URL, OpenCode settings.baseURL. Cited from official docs.","inLanguage":"en","url":"https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/","mainEntityOfPage":{"@type":"WebPage","@id":"https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/"},"datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Ethan Lyu","url":"https://github.com/ethan-cur"},"publisher":{"@type":"Organization","name":"QCode","url":"https://qcode.cc","description":"Independent API service"},"isAccessibleForFree":true},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Custom Base URL guides","item":"https://ethan-cur.github.io/claude-code-custom-base-url/"},{"@type":"ListItem","position":2,"name":"Claude Code, Codex CLI, Gemini CLI and OpenCode environment variables for a custom endpoint","item":"https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I set ANTHROPIC_AUTH_TOKEN or ANTHROPIC_API_KEY?","acceptedAnswer":{"@type":"Answer","text":"ANTHROPIC_AUTH_TOKEN becomes Authorization: Bearer, which most third-party gateways expect. ANTHROPIC_API_KEY is sent as X-Api-Key and, when set, overrides a Claude subscription. Set one unless the gateway documents both. Source: Claude Code env-vars docs."}},{"@type":"Question","name":"Does Claude Code settings.json override my shell exports?","acceptedAnswer":{"@type":"Answer","text":"Yes, in most sessions. Official docs: when the same variable is in the shell and in a settings file env block, the settings file value applies. Check ~/.claude/settings.json if a shell export seems ignored."}},{"@type":"Question","name":"Where should a Codex custom provider be defined?","acceptedAnswer":{"@type":"Answer","text":"In the user-level ~/.codex/config.toml. Official configuration reference: a project-local .codex/config.toml cannot override model_provider, model_providers, or openai_base_url."}},{"@type":"Question","name":"Does Gemini CLI take GOOGLE_GEMINI_BASE_URL without /v1beta?","acceptedAnswer":{"@type":"Answer","text":"Gemini CLI and the official @google/genai SDK append /v1beta themselves, so the Base URL should not include it. OpenCode's google provider does not auto-append /v1beta, so that baseURL must include it. Official Gemini CLI docs describe the variable; the /v1beta split is documented in the QCode endpoints guide and the OpenCode / Gemini pages on this site."}}]}]</script>
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">Troubleshooting</a> · <b>Env vars</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">Cursor / Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/">Compare</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">Team</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">Partner FAQ</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>Environment variables and config keys for a custom API endpoint</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>
+
+<p>A compact reference for pointing Claude Code, Codex CLI, Gemini CLI and OpenCode at a third-party endpoint. This is not a copy of every official variable — only the keys that matter for a custom Base URL, auth header, model id, timeout or proxy. Full lists stay on the official pages, which win if anything here drifts.</p>
+<p>I run qcode.cc, an independent API service. QCode values are a worked example at the end.</p>
+
+<h2>Claude Code</h2>
+<p>Official source: <a href="https://code.claude.com/docs/en/env-vars">code.claude.com/docs/en/env-vars</a> (checked 2026-12-05). Variables can be set in the shell or under the <code>env</code> key in <code>~/.claude/settings.json</code>, <code>.claude/settings.json</code>, or <code>.claude/settings.local.json</code>. In a settings file, values are copied as written — <code>~</code> and <code>$HOME</code> are not expanded, so paths must be absolute. When the same variable is set in the shell and in a settings <code>env</code> block, the settings file value applies in most sessions.</p>
+<pre><code># shell (this session)
+export ANTHROPIC_BASE_URL=&quot;https://gateway.example.com&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;YOUR_API_KEY&quot;
+
+# or ~/.claude/settings.json — applied however claude is launched
+{
+  &quot;env&quot;: {
+    &quot;ANTHROPIC_BASE_URL&quot;: &quot;https://gateway.example.com&quot;,
+    &quot;ANTHROPIC_AUTH_TOKEN&quot;: &quot;YOUR_API_KEY&quot;
+  }
+}</code></pre>
+<table><thead><tr><th>Variable / key</th><th>What official docs say</th></tr></thead><tbody>
+<tr><td><code>ANTHROPIC_BASE_URL</code></td><td>Override the API endpoint to route requests through a proxy or gateway. As of v2.1.196, Remote Control is disabled when this points at a host other than <code>api.anthropic.com</code>. Claude Code appends <code>/v1/messages</code> — do not put <code>/v1</code> on the value unless your gateway documents that.</td></tr>
+<tr><td><code>ANTHROPIC_AUTH_TOKEN</code></td><td>Custom value for the <code>Authorization</code> header; Claude Code prefixes it with <code>Bearer </code>.</td></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td>API key sent as <code>X-Api-Key</code>. When set, this key is used instead of a Claude subscription (always in <code>-p</code> mode; in interactive mode after you approve the key once). <code>unset ANTHROPIC_API_KEY</code> to use the subscription again.</td></tr>
+<tr><td><code>ANTHROPIC_MODEL</code></td><td>Name of the model setting to start with. <code>--model</code> and <code>/model</code> override it. Official docs: for this variable, the environment value is read first and the <code>model</code> settings key is used only when the variable is unset.</td></tr>
+<tr><td><code>ANTHROPIC_CUSTOM_MODEL_OPTION</code></td><td>Model ID to add as a custom entry in the <code>/model</code> picker (optional name, description and capabilities variables also exist). Useful for a gateway-specific ID.</td></tr>
+<tr><td><code>API_TIMEOUT_MS</code></td><td>Milliseconds each attempt has to receive response headers (default 600000). Does not limit how long a stream may run after headers. Set <code>0</code> to remove this limit (v2.1.305+).</td></tr>
+<tr><td><code>API_FORCE_IDLE_TIMEOUT</code></td><td>Override the 5-minute body-idle abort on streamed responses. <code>0</code> turns it off (useful when a slow gateway pauses between chunks); <code>1</code> keeps it on for every provider.</td></tr>
+<tr><td><code>CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS</code></td><td>Byte-level streaming idle watchdog, 10 seconds to 30 minutes (v2.1.210+). Official docs also refer to <code>CLAUDE_STREAM_IDLE_TIMEOUT_MS</code> for the event-level watchdog.</td></tr>
+<tr><td><code>CLAUDE_CODE_MAX_RETRIES</code></td><td>Retry count for failed API requests (default 10; later versions also document <code>CLAUDE_CODE_RETRY_WATCHDOG</code>).</td></tr>
+<tr><td><code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS</code></td><td>Set to <code>1</code> to strip pre-release <code>anthropic-beta</code> headers and related body fields — use when a gateway rejects those with "Unexpected value(s)" or "Extra inputs are not permitted".</td></tr>
+<tr><td><code>CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK</code></td><td>Set to <code>1</code> to disable the non-streaming fallback after a mid-stream failure (can prevent duplicate tool execution through a proxy).</td></tr>
+<tr><td><code>HTTPS_PROXY</code> / <code>https_proxy</code></td><td>Documented as read by Claude Code (see <code>CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR</code>, which can stop startup on a bare <code>host:port</code> value). Prefer a full URL such as <code>http://proxy.example.com:8080</code>.</td></tr>
+</tbody></table>
+<p>Related official variables for cloud providers (not a third-party OpenAI-style relay) include <code>ANTHROPIC_BEDROCK_BASE_URL</code>, <code>ANTHROPIC_VERTEX_BASE_URL</code>, <code>ANTHROPIC_FOUNDRY_BASE_URL</code>, and <code>CLAUDE_CODE_USE_BEDROCK</code> / Vertex / Foundry flags. See the official list rather than mixing them with <code>ANTHROPIC_BASE_URL</code>.</p>
+
+<h2>Codex CLI</h2>
+<p>Official sources: <a href="https://learn.chatgpt.com/docs/config-file/config-advanced">Advanced configuration</a> and <a href="https://learn.chatgpt.com/docs/config-file/config-reference">configuration reference</a> (checked 2026-12-05). User-level file: <code>~/.codex/config.toml</code>. Project-local <code>.codex/config.toml</code> is loaded only in a trusted project and, per the official reference, cannot override <code>model_provider</code>, <code>model_providers</code>, or <code>openai_base_url</code> — put a custom provider in the user-level file.</p>
+<pre><code># ~/.codex/config.toml
+model_provider = &quot;mygateway&quot;
+model = &quot;MODEL_ID&quot;
+
+[model_providers.mygateway]
+name = &quot;mygateway&quot;
+base_url = &quot;https://gateway.example.com/v1&quot;
+wire_api = &quot;responses&quot;
+env_key = &quot;MYGATEWAY_API_KEY&quot;</code></pre>
+<table><thead><tr><th>Key</th><th>What official docs say</th></tr></thead><tbody>
+<tr><td><code>model_provider</code></td><td>Id of the provider to use (must match a <code>[model_providers.&lt;id&gt;]</code> table, or a built-in id).</td></tr>
+<tr><td><code>model</code></td><td>Model id sent to that provider.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.name</code></td><td>Display name.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.base_url</code></td><td>API base URL. Codex sends <code>POST {base_url}/responses</code>.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.wire_api</code></td><td>Protocol. Official reference: <code>responses</code> is the only supported value, and the default if omitted.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.env_key</code></td><td>Environment variable that supplies the API key.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.requires_openai_auth</code></td><td>Provider uses OpenAI authentication (default false). Some gateways pair this with <code>~/.codex/auth.json</code> and <code>OPENAI_API_KEY</code>. Do not combine with <code>env_key</code> or command-backed <code>auth</code>.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.http_headers</code> / <code>env_http_headers</code></td><td>Static headers, or headers filled from environment variables when present.</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.request_max_retries</code></td><td>HTTP request retries (default 4).</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.stream_max_retries</code></td><td>Retries after an SSE interruption (default 5).</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.stream_idle_timeout_ms</code></td><td>Idle timeout for SSE streams in milliseconds (default 300000).</td></tr>
+</tbody></table>
+<p>Reserved provider IDs: <code>openai</code>, <code>ollama</code>, <code>lmstudio</code>, <code>amazon-bedrock</code>, <code>amazon-bedrock-runtime</code>, <code>gcp</code>. Pick a different id for a custom gateway.</p>
+
+<h2>Gemini CLI (and Antigravity CLI)</h2>
+<p>Official source for Gemini CLI: <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md">docs/reference/configuration.md</a> in the <code>google-gemini/gemini-cli</code> repository (checked 2026-12-05). Environment variables override settings files; CLI flags override both. Gemini CLI also loads <code>.env</code> files (cwd, then parents, then <code>~/.env</code>).</p>
+<pre><code>export GOOGLE_GEMINI_BASE_URL=&quot;https://gateway.example.com&quot;
+export GEMINI_API_KEY=&quot;YOUR_API_KEY&quot;
+# HTTPS required except for localhost / 127.0.0.1 / [::1]</code></pre>
+<table><thead><tr><th>Variable</th><th>What official docs say</th></tr></thead><tbody>
+<tr><td><code>GOOGLE_GEMINI_BASE_URL</code></td><td>Overrides the default base URL for Gemini API requests when using <code>gemini-api-key</code> authentication. Must be a valid URL; HTTPS is required unless the host is <code>localhost</code>, <code>127.0.0.1</code> or <code>[::1]</code>.</td></tr>
+<tr><td><code>GEMINI_API_KEY</code></td><td>API key for the Gemini API. Set in the shell or a <code>.env</code> file.</td></tr>
+<tr><td><code>GEMINI_MODEL</code></td><td>Default model id; overrides the hardcoded default.</td></tr>
+<tr><td><code>GOOGLE_GENAI_API_VERSION</code></td><td>API version string (for example <code>v1</code>) when you need to override the SDK default.</td></tr>
+<tr><td><code>GOOGLE_VERTEX_BASE_URL</code></td><td>Base URL for Vertex AI requests (Vertex authentication only). Same HTTPS rule as <code>GOOGLE_GEMINI_BASE_URL</code>.</td></tr>
+<tr><td><code>GOOGLE_API_KEY</code></td><td>Google Cloud API key, required for Vertex AI express mode — not a substitute for <code>GEMINI_API_KEY</code> on a Gemini-API-key custom endpoint.</td></tr>
+</tbody></table>
+<p>The official Gemini CLI / <code>@google/genai</code> clients append <code>/v1beta</code> themselves, so the Base URL should stop before that segment. Putting <code>/v1beta</code> on the value produces <code>/v1beta/v1beta/…</code> and a 404. Antigravity CLI (<code>agy</code>) uses the same <code>GOOGLE_GEMINI_BASE_URL</code> + <code>GEMINI_API_KEY</code> pair; see the <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity page</a> for <code>settings.json</code> display names. <code>agy</code> does not load <code>.env</code> files and ignores <code>GOOGLE_API_KEY</code> (documented on that page).</p>
+
+<h2>OpenCode</h2>
+<p>Official source: <a href="https://opencode.ai/docs/providers/">opencode.ai/docs/providers</a> (checked 2026-12-05). Current docs use a <code>providers</code> object and override <code>settings.baseURL</code> to send a catalog provider through a proxy. <code>settings</code> is package-specific — a field only applies if the selected package supports it.</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;providers&quot;: {
+    &quot;anthropic&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://gateway.example.com/anthropic&quot; }
+    },
+    &quot;openai&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://gateway.example.com/v1&quot; }
+    },
+    &quot;google&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://gateway.example.com/v1beta&quot; }
+    }
+  }
+}</code></pre>
+<table><thead><tr><th>Key</th><th>What official docs say</th></tr></thead><tbody>
+<tr><td><code>providers.&lt;id&gt;.settings.baseURL</code></td><td>Endpoint override for a catalog provider (anthropic, openai, google, or a custom id).</td></tr>
+<tr><td><code>providers.&lt;id&gt;.env</code></td><td>Ordered environment variable names that can supply the credential (custom providers).</td></tr>
+<tr><td><code>providers.&lt;id&gt;.package</code></td><td>Runtime package, for example <code>@opencode/ai/providers/openai-compatible</code> or <code>@opencode/ai/providers/anthropic</code>.</td></tr>
+<tr><td><code>providers.&lt;id&gt;.headers</code> / <code>body</code></td><td>Extra HTTP headers, or JSON fields merged into every request body.</td></tr>
+</tbody></table>
+<p>Older OpenCode configs (and some third-party integration guides) used a <code>provider</code> object with <code>options.baseURL</code>. If you are on a current V2 build, follow the official <code>providers</code> / <code>settings.baseURL</code> shape above. For QCode's <code>google</code> provider the <code>baseURL</code> must include <code>/v1beta</code> (OpenCode does not append it): <code>https://api.qcode.cc/gemini/v1beta</code>. See the <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode page</a>.</p>
+
+<h2>QCode worked example (one key, three prefixes)</h2>
+<p>From <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">docs.qcode.cc endpoints</a>. Swap the hostname for <code>asia.qcode.cc</code> or <code>us.qcode.cc</code> if you need a closer route; the path stays the same.</p>
+<table><thead><tr><th>Client</th><th>Setting</th><th>Value</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td><code>ANTHROPIC_BASE_URL</code></td><td><code>https://api.qcode.cc/api</code></td></tr>
+<tr><td>Codex CLI</td><td><code>base_url</code></td><td><code>https://api.qcode.cc/openai</code></td></tr>
+<tr><td>OpenAI SDK / Cursor / Cline OpenAI Compatible</td><td><code>base_url</code> / Base URL</td><td><code>https://api.qcode.cc/openai/v1</code></td></tr>
+<tr><td>Gemini CLI, Antigravity CLI, <code>@google/genai</code></td><td><code>GOOGLE_GEMINI_BASE_URL</code></td><td><code>https://api.qcode.cc/gemini</code></td></tr>
+<tr><td>OpenCode <code>google</code> provider</td><td><code>settings.baseURL</code></td><td><code>https://api.qcode.cc/gemini/v1beta</code></td></tr>
+</tbody></table>
+
+<h2>Related pages</h2>
+<p><a href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">Troubleshooting</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">Cursor and Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Setup cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a></p>
+
+<p><em>Facts checked against docs.qcode.cc on 2026-12-05. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>
+</main></body></html>
