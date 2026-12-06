@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>如何评估 LLM API 中转：延迟、协议和计费透明度</title><meta name="description" content="不绑定任何服务商的评估方法：用 llm-relay-bench 测量首 token 时间，确认 Claude / Codex / OpenAI / Gemini 协议是否齐全，并阅读公开价格。不做竞品排行。">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/">
+<link rel="alternate" hreflang="zh" href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Custom Base URL guides">
+<meta property="og:title" content="如何评估 LLM API 中转：延迟、协议和计费透明度">
+<meta property="og:description" content="不绑定任何服务商的评估方法：用 llm-relay-bench 测量首 token 时间，确认 Claude / Codex / OpenAI / Gemini 协议是否齐全，并阅读公开价格。不做竞品排行。">
+<meta property="og:url" content="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"如何评估 LLM API 中转：延迟、协议和计费透明度","description":"不绑定任何服务商的评估方法：用 llm-relay-bench 测量首 token 时间，确认 Claude / Codex / OpenAI / Gemini 协议是否齐全，并阅读公开价格。不做竞品排行。","inLanguage":"zh","url":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/","mainEntityOfPage":{"@type":"WebPage","@id":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/"},"datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Ethan Lyu","url":"https://github.com/ethan-cur"},"publisher":{"@type":"Organization","name":"QCode","url":"https://qcode.cc","description":"Independent API service"},"isAccessibleForFree":true},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Custom Base URL guides","item":"https://ethan-cur.github.io/claude-code-custom-base-url/"},{"@type":"ListItem","position":2,"name":"中文","item":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/"},{"@type":"ListItem","position":3,"name":"如何评估 LLM API 中转：延迟、协议和计费透明度","item":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"对新的中转，应该先测什么？","acceptedAnswer":{"@type":"Answer","text":"在你真实会用的网络上，针对工具实际使用的协议，测量首 token 时间（中位数和 p90）以及错误率。错误率高达五分之一的「很快」并不算快。llm-relay-bench 是其中一种测法。"}},{"@type":"Question","name":"响应里的模型名称正确，能证明模型是真的吗？","acceptedAnswer":{"@type":"Answer","text":"不能。就连 llm-relay-bench 也只把匹配的 model 字段和提示缓存用量当作信号，而不是证明。声称一次测试就能证明「正品」的说法，都过了头。"}},{"@type":"Question","name":"为什么要自己跑测试，而不是看别人的排行？","acceptedAnswer":{"@type":"Answer","text":"延迟很大程度上取决于地理位置和最后一公里网络。另一个城市或服务商实验室里的数字，不会等于你这边的结果。llm-relay-bench 的方法就是为了让人能自己重跑，并把 JSON 公开。"}}]},{"@context":"https://schema.org","@type":"HowTo","name":"在依赖一家 LLM API 中转之前先做评估","description":"自己测量首 token 时间，确认所需协议路径是否通，阅读计费规则，并把模型 id 回显只当作参考信号，而不是证明。","step":[{"@type":"HowToStep","position":1,"name":"从你实际使用的网络测延迟","text":"用同一条很短的流式提示，对候选端点重复多次。汇报首 token 时间的中位数和 p90，以及错误率，并注明城市和网络。地理距离往往才是数字的主要来源。"},{"@type":"HowToStep","position":2,"name":"把你用得到的协议都测一遍","text":"Claude Code 需要 Anthropic Messages，Codex CLI 需要 OpenAI Responses API，多数 IDE 插件需要 Chat Completions，Gemini 客户端需要 Gemini 原生路径。一条路径返回 200，不能说明其他路径也可用。"},{"@type":"HowToStep","position":3,"name":"看计费信息怎么公开","text":"寻找公开的分模型价格、相对原厂价的服务倍率（如有），以及可以对着单条请求核对的用量记录。能复现的数字，比广告词更有用。"},{"@type":"HowToStep","position":4,"name":"把保真度检查当信号，不当证明","text":"响应里的 model 字段一致、提示缓存用量字段正常，只说明与真实上游模型相符，并不能证明。与其只发一张图，不如公开原始 JSON。"}],"url":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/"}]</script>
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/">Base URL 指南</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">速查表</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">环境变量</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/">Cursor / Cline</a> · <b>评估中转</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/" hreflang="en">English</a> · <b>中文</b> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>如何评估 LLM API 中转</h1>
+<p>我是 <a href="https://qcode.cc">qcode.cc</a> 的运营者。qcode.cc 是独立 API 服务，与 Anthropic、OpenAI、Google 没有从属或代销关系。文中示例用的是 QCode 路径，换掉主机名即可用于兼容的网关。</p>
+
+<p>每家 API 中转都会说自己又快又稳。真正有用的问题是：你能不能在自己常用的协议上亲自测一遍，以及计费信息是否公开到可以核对。本页讲的是方法，不是排行，也不会点名或贬低其他服务商。</p>
+<p>我是 qcode.cc 的运营者，qcode.cc 是独立 API 服务。这里链接的开源工具，就是为了让大家能从自己的网络检测中转——也包括我们自己。这些工具没有内置任何服务商名单。配置与命令片段与<a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/" hreflang="en">英文版</a>完全相同。</p>
+
+<h2>1. 延迟，从你所在的网络测</h2>
+<p>编程工具真正感受到的，是短流式请求的首 token 时间（TTFT）。请自己测：</p>
+<ul>
+<li>各处使用同一条很短的提示和很小的 <code>max_tokens</code>，并打开流式。</li>
+<li>每次请求带上不同的 nonce，避免响应缓存把中转「测得更快」。</li>
+<li>汇报<strong>中位数和 p90</strong>，不要只报最好的一次，并把<strong>错误率</strong>和延迟放在一起看。</li>
+<li>注明城市、运营商，以及有线还是 Wi-Fi。换一个大陆，就是另一次测试。</li>
+</ul>
+<p><a href="https://github.com/ethan-cur/llm-relay-bench">llm-relay-bench</a> 是一个单文件、只用标准库的 Python 探测工具，覆盖 Anthropic Messages、OpenAI Chat Completions，以及 OpenAI Responses（也就是 Codex CLI 在 <code>wire_api = "responses"</code> 时使用的接口）。若只想先确认「路径对不对」，可用 <a href="https://github.com/ethan-cur/llm-endpoint-check">llm-endpoint-check</a>。</p>
+<pre><code>curl -fsSLO https://raw.githubusercontent.com/ethan-cur/llm-relay-bench/main/relay_bench.py
+export LLM_API_KEY=&quot;YOUR_API_KEY&quot;   # read from the environment, never passed on the command line
+
+# Anthropic path (what Claude Code uses). Use a model id the endpoint actually serves.
+python3 relay_bench.py --anthropic https://gateway.example.com --anthropic-model MODEL_ID \
+  --runs 10 --label &quot;city, ISP, wired-or-wifi&quot; --out result.json
+
+# OpenAI Chat Completions + Codex Responses
+python3 relay_bench.py --openai https://gateway.example.com/v1 --openai-model MODEL_ID \
+  --responses https://gateway.example.com/v1 --responses-model MODEL_ID \
+  --runs 10 --label &quot;city, ISP, wired-or-wifi&quot; --out result.json</code></pre>
+
+<h2>2. 协议是否齐全</h2>
+<p>中转完全可能一条路径正常、另一条没有。把你的工具用得到的都测一遍：</p>
+<table><thead><tr><th>工具类型</th><th>应探测的协议</th></tr></thead><tbody>
+<tr><td>Claude Code、Cline 的 Anthropic、多数 Claude 客户端</td><td>Anthropic Messages <code>POST /v1/messages</code></td></tr>
+<tr><td>Codex CLI</td><td>OpenAI Responses <code>POST /responses</code>（按当前 Codex 文档，仅 <code>wire_api = "responses"</code>）</td></tr>
+<tr><td>OpenAI SDK、Cursor 的 OpenAI Override、Cline 的 OpenAI Compatible</td><td>Chat Completions <code>POST /chat/completions</code>，通常还有 <code>GET /models</code></td></tr>
+<tr><td>Gemini CLI、Antigravity CLI、OpenCode 的 <code>google</code></td><td>Gemini 原生路径（常见为 <code>/v1beta/models/…</code>）</td></tr>
+</tbody></table>
+<p>也要看失败时的形态：路径不对时，应返回 JSON 的 404，而不是 HTTP 200 的 HTML 介绍页。跳转（<code>http</code> → <code>https</code>、末尾斜杠）也很重要，因为不少客户端会丢掉 POST 请求体。参见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a>。</p>
+
+<h2>3. 模型 ID 和所谓「真伪」</h2>
+<p>这是两个常被混在一起的问题：</p>
+<ul>
+<li><strong>这个 id 在这条路径上有没有提供？</strong>这是目录问题。<code>GET /models</code>（或服务商的模型页）没有列出该 id，或请求返回 <code>model not found</code> / <code>model_not_available_on_endpoint</code>，说明协议用错或 ID 写错。有些中转（包括 QCode）的 Claude ID 只走 Anthropic 路径。</li>
+<li><strong>这个 id 背后的模型，是不是名字所说的那个？</strong>响应里一致的 <code>model</code> 字段、可用的提示缓存用量字段、自洽的 token 统计，都只是<em>信号</em>，不是证明。llm-relay-bench 的说明写得很清楚：保真度结果不能证明上游模型为真，一次测试就宣称「验明正身」，都过了头。</li>
+</ul>
+<p>若你要公开比较结果，请附上原始 JSON，并说明自己是否为被测中转工作。</p>
+
+<h2>4. 计费是否透明</h2>
+<p>更值得选择的，是账单可以对得上的服务商：</p>
+<ul>
+<li>公开的分模型输入 / 输出 / 缓存单价；若使用倍率，应写明相对原厂价的服务倍率。</li>
+<li>用量记录或账单明细可以对到单次请求（模型、token、缓存写入和读取）。</li>
+<li>规则清楚：每日额度还是一次买断、月末如何处理、并发多少、如何升级。</li>
+<li>提示缓存的用量要把写入和读取算进去，不能只看 <code>input_tokens</code>。在 Anthropic 风格的缓存里，<code>input_tokens</code> 常常只是未命中的部分；忽略缓存字段的自检，会把如实记账的服务商误判为异常。llm-relay-bench 因此会把缓存字段加总。</li>
+</ul>
+<p>我所运营服务的公开数字：QCode 公布分模型价格，并且 Anthropic Claude、OpenAI / Codex、Google Gemini 的服务倍率为 <strong>×1.0</strong>（原厂价 × 服务倍率，2026-12-05 在 <a href="https://qcode.cc/en/models">qcode.cc/en/models</a> 核对）。套餐和流量包价格见 <a href="https://qcode.cc/en/pricing">qcode.cc/en/pricing</a>（Starter 标为每月 $9.00，每天 $5 额度；小型按量包标为 $4 含 $30 额度）。这些数字会变动，请以线上页面为准。这里不是在和其他服务商做对比。</p>
+
+<h2>5. 本页不会做的事</h2>
+<p>本页不会给其他服务商做排行，不会把来源不明的跑分当成事实，也不会把任何中转说成 Anthropic、OpenAI 或 Google 的产品、渠道或从属关系。选定端点之后，需要客户端配置时可使用 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">速查表</a>、<a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">环境变量说明</a>，或 <a href="https://ethan-cur.github.io/claude-code-config-generator/">配置生成器</a>。</p>
+
+<p><em>内容于 2026-12-05 对照 docs.qcode.cc 核对。我是 qcode.cc 的运营者。价格见 <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>（无免费额度）。联系：hi@qcode.cc。</em></p>
+</main></body></html>

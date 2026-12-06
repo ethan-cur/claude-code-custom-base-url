@@ -25,11 +25,12 @@ Sources are in [`src/`](src/) (one Markdown file per language). `python3 src/mak
 - [Environment variables](https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/): reference table for Claude Code, Codex CLI, Gemini CLI and OpenCode, cited from official docs.
 - [Cursor and Cline](https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/): one key in Cursor (Override OpenAI / Anthropic Base URL) and in Cline (Anthropic or OpenAI Compatible).
 - [How to evaluate a relay](https://ethan-cur.github.io/claude-code-custom-base-url/compare/): measure latency and protocol coverage with [llm-relay-bench](https://github.com/ethan-cur/llm-relay-bench); billing transparency; no competitor ranking.
+- Simplified Chinese versions of the four pages above: [排查报错](https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/) · [环境变量](https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/) · [Cursor 和 Cline](https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/) · [如何评估中转](https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/).
 - [Antigravity CLI (agy)](https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/): `GOOGLE_GEMINI_BASE_URL`, `settings.json` and the 404 fix.
 - [OpenCode](https://ethan-cur.github.io/claude-code-custom-base-url/opencode/): anthropic / openai / google provider Base URLs and the `/v1beta` rule.
 - [Codex CLI](https://ethan-cur.github.io/claude-code-custom-base-url/codex/): custom provider `config.toml`, Responses API, auth.
 - [Team plan](https://ethan-cur.github.io/claude-code-custom-base-url/team/) and [partner FAQ](https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/): multi-seat and white-label explained.
-- Sources: `src/make_guides.py`, `src/topic_pages.py` and `src/guides_data.py` regenerate these pages and `sitemap.xml`. Translations are AI-assisted; English is the reference.
+- Sources: `src/make_guides.py`, `src/topic_pages.py`, `src/topic_pages_zh.py` and `src/guides_data.py` regenerate these pages and `sitemap.xml`. Translations are AI-assisted; English is the reference.
 
 ## Related tools
 

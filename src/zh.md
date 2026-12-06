@@ -2,7 +2,7 @@
 
 把 **Claude Code**、**Codex CLI**（以及任意 OpenAI SDK）接到 API 中转站、LLM 网关、公司代理或自建路由上的完整步骤，附常见报错排查表。内容不绑定任何服务商，2026 年 11 月对照官方文档核对。
 
-快捷工具：[配置生成器](https://ethan-cur.github.io/claude-code-config-generator/) · [端点检测脚本](https://ethan-cur.github.io/llm-endpoint-check/)
+快捷工具：[配置生成器](https://ethan-cur.github.io/claude-code-config-generator/) · [端点检测脚本](https://ethan-cur.github.io/llm-endpoint-check/) · [排查报错](https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/) · [环境变量](https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/) · [Cursor 和 Cline](https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/) · [如何评估中转](https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/)
 
 ## 1. 哪个地址填在哪里
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | Claude Code | `ANTHROPIC_BASE_URL` | `/v1/messages` | `https://gateway.example.com`（不带 `/v1`） |
 | Codex CLI | `[model_providers.<id>]` 里的 `base_url` | `/responses` | `https://gateway.example.com/v1` |
-| OpenAI SDK、Cursor、Cline（OpenAI 模式） | `base_url` / `baseURL` / `OPENAI_BASE_URL` | `/chat/completions`、`/models` | `https://gateway.example.com/v1` |
+| OpenAI SDK、[Cursor、Cline](https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/)（OpenAI 模式） | `base_url` / `baseURL` / `OPENAI_BASE_URL` | `/chat/completions`、`/models` | `https://gateway.example.com/v1` |
 
 以你所用网关的文档为准：有些服务用自己的前缀（例如 `/api`、`/openai`）。
 
@@ -85,6 +85,9 @@ codex
 
 ## 4. OpenAI SDK 和其他客户端
 
+Cursor 和 VS Code 里的 Cline 扩展（OpenAI 兼容或 Anthropic Base URL）见 [Cursor 和 Cline 指南](https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/)。若要自己测量任意中转，见 [如何评估中转](https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/)。
+
+
 ```bash
 export OPENAI_BASE_URL="https://gateway.example.com/v1"
 export OPENAI_API_KEY="YOUR_API_KEY"
@@ -111,6 +114,8 @@ curl -sS https://gateway.example.com/v1/messages \
 或者用 [llm-endpoint-check](https://github.com/ethan-cur/llm-endpoint-check) 一次跑完所有检查并测延迟。
 
 ## 6. 常见问题排查
+
+更完整的步骤和可复制片段见 [排查自定义 Base URL 报错](https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/)。环境变量对照见 [环境变量说明](https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/)。
 
 | 现象 | 可能原因 | 解决 |
 |---|---|---|

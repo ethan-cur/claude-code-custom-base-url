@@ -88,6 +88,10 @@ for lang in LANGS:
     langnav = " · ".join(f"<b>{NAMES[l]}</b>" if l == lang else f'<a href="{url_of(l)}" hreflang="{l}">{NAMES[l]}</a>' for l in LANGS)
     rows = "".join(f"<tr><td>{E(a)}</td><td><code>{E(b)}</code></td><td><code>{E(c)}</code></td></tr>" for a,b,c in ROWS)
     ai = f"<p><em>{t['ai']}</em></p>" if t["ai"] else ""
+    if lang == "zh":
+        more_topics = f'<a href="{BASE}/zh/troubleshooting/">排查报错</a> · <a href="{BASE}/zh/env-vars/">环境变量</a> · <a href="{BASE}/zh/cursor-cline/">Cursor / Cline</a> · <a href="{BASE}/zh/compare/">评估中转</a>'
+    else:
+        more_topics = f'<a href="{BASE}/troubleshooting/">Troubleshooting</a> · <a href="{BASE}/env-vars/">Env vars</a> · <a href="{BASE}/cursor-cline/">Cursor / Cline</a> · <a href="{BASE}/compare/">Evaluate a relay</a>'
     body = f'''<nav>{langnav}</nav>
 <h1>{t['h1']}</h1>
 <p>{t['intro']}</p>
@@ -101,27 +105,51 @@ for lang in LANGS:
 <h2>{t['h_check']}</h2><p>{t['p_check']}</p>{pre(CURL)}
 <h2>{t['h_team']}</h2><p>{t['p_team']}</p>
 <h2>{t['h_partner']}</h2><p>{t['p_partner'].replace('__B__', BASE)}</p>
-<p>{t['more']}: <a href="{BASE}/troubleshooting/">Troubleshooting</a> · <a href="{BASE}/env-vars/">Env vars</a> · <a href="{BASE}/cursor-cline/">Cursor / Cline</a> · <a href="{BASE}/compare/">Evaluate a relay</a> · <a href="{BASE}/gemini/">Gemini</a> · <a href="{BASE}/antigravity/">Antigravity CLI</a> · <a href="{BASE}/opencode/">OpenCode</a> · <a href="{BASE}/codex/">Codex</a> · <a href="https://docs.qcode.cc">docs.qcode.cc</a></p>
+<p>{t['more']}: {more_topics} · <a href="{BASE}/gemini/">Gemini</a> · <a href="{BASE}/antigravity/">Antigravity CLI</a> · <a href="{BASE}/opencode/">OpenCode</a> · <a href="{BASE}/codex/">Codex</a> · <a href="https://docs.qcode.cc">docs.qcode.cc</a></p>
 <p><em>{t['foot']}</em></p>{ai}'''
     rel = "guides/index.html" if lang == "en" else f"guides/{lang}/index.html"
     write(rel, page(t["title"], t["desc"], url_of(lang), body, alts, lang))
     URLS.append(url_of(lang))
 
 # ---------- English deep-dive pages ----------
-def en_nav(cur):
+def en_nav(cur, alt_zh=None):
     items = [("", "Base URL guide"), ("guides/", "Cheat sheet"), ("troubleshooting/", "Troubleshooting"), ("env-vars/", "Env vars"), ("cursor-cline/", "Cursor / Cline"), ("gemini/", "Gemini"), ("antigravity/", "Antigravity"), ("opencode/", "OpenCode"), ("codex/", "Codex"), ("compare/", "Compare"), ("team/", "Team"), ("partner-faq/", "Partner FAQ")]
     out = []
     for path, label in items:
         out.append(f"<b>{label}</b>" if path == cur else f'<a href="{BASE}/{path}">{label}</a>')
-    return "<nav>" + " · ".join(out) + f' · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>'
+    tail = f' · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>'
+    if alt_zh:
+        tail = f' · <a href="{BASE}/{alt_zh}" hreflang="zh">中文</a>' + tail
+    return "<nav>" + " · ".join(out) + tail
+
+def zh_topic_nav(cur):
+    items = [("zh/", "Base URL 指南"), ("guides/zh/", "速查表"), ("zh/troubleshooting/", "排查报错"), ("zh/env-vars/", "环境变量"), ("zh/cursor-cline/", "Cursor / Cline"), ("zh/compare/", "评估中转"), ("gemini/", "Gemini"), ("antigravity/", "Antigravity"), ("opencode/", "OpenCode"), ("codex/", "Codex")]
+    out = []
+    for path, label in items:
+        out.append(f"<b>{label}</b>" if path == cur else f'<a href="{BASE}/{path}">{label}</a>')
+    en_cur = cur[3:] if cur.startswith("zh/") else cur
+    return "<nav>" + " · ".join(out) + f' · <a href="{BASE}/{en_cur}" hreflang="en">English</a> · <b>中文</b> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>'
+
 DISC = '<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>'
 FOOT = f'<p><em>Facts checked against docs.qcode.cc on {DATE}. I run qcode.cc. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>'
-def en_page(rel, title, desc, h1, inner, faq=None, howto=None):
+DISC_ZH = '<p>我是 <a href="https://qcode.cc">qcode.cc</a> 的运营者。qcode.cc 是独立 API 服务，与 Anthropic、OpenAI、Google 没有从属或代销关系。文中示例用的是 QCode 路径，换掉主机名即可用于兼容的网关。</p>'
+FOOT_ZH = f'<p><em>内容于 {DATE} 对照 docs.qcode.cc 核对。我是 qcode.cc 的运营者。价格见 <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>（无免费额度）。联系：hi@qcode.cc。</em></p>'
+
+def en_page(rel, title, desc, h1, inner, faq=None, howto=None, alternates=None, lang="en"):
     cur = rel.replace("index.html", "")
-    body = f"{en_nav(cur)}\n<h1>{h1}</h1>\n{DISC}\n{inner}\n{FOOT}"
+    if lang == "zh":
+        nav, disc, foot = zh_topic_nav(cur), DISC_ZH, FOOT_ZH
+    else:
+        zh_cur = None
+        if alternates:
+            for l, u in alternates:
+                if l == "zh" and u.startswith(BASE + "/"):
+                    zh_cur = u[len(BASE) + 1:]
+        nav, disc, foot = en_nav(cur, alt_zh=zh_cur), DISC, FOOT
+    body = f"{nav}\n<h1>{h1}</h1>\n{disc}\n{inner}\n{foot}"
     if faq is None and "partner-faq" in rel:
         faq = faq_page(extract_faq_pairs(inner))
-    write(rel, page(title, desc, f"{BASE}/{cur}", body, faq=faq, howto=howto))
+    write(rel, page(title, desc, f"{BASE}/{cur}", body, alternates=alternates, lang=lang, faq=faq, howto=howto))
     URLS.append(f"{BASE}/{cur}")
 
 en_page("antigravity/index.html",

@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code、Codex CLI、Gemini CLI 与 OpenCode 自定义端点的环境变量和配置项</title><meta name="description" content="第三方 API 端点常用的环境变量和配置项对照：ANTHROPIC_BASE_URL、ANTHROPIC_AUTH_TOKEN、Codex config.toml 的 model_providers、GOOGLE_GEMINI_BASE_URL、OpenCode 的 settings.baseURL。条目均注明文档出处。">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">
+<link rel="alternate" hreflang="zh" href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Custom Base URL guides">
+<meta property="og:title" content="Claude Code、Codex CLI、Gemini CLI 与 OpenCode 自定义端点的环境变量和配置项">
+<meta property="og:description" content="第三方 API 端点常用的环境变量和配置项对照：ANTHROPIC_BASE_URL、ANTHROPIC_AUTH_TOKEN、Codex config.toml 的 model_providers、GOOGLE_GEMINI_BASE_URL、OpenCode 的 settings.baseURL。条目均注明文档出处。">
+<meta property="og:url" content="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude Code、Codex CLI、Gemini CLI 与 OpenCode 自定义端点的环境变量和配置项","description":"第三方 API 端点常用的环境变量和配置项对照：ANTHROPIC_BASE_URL、ANTHROPIC_AUTH_TOKEN、Codex config.toml 的 model_providers、GOOGLE_GEMINI_BASE_URL、OpenCode 的 settings.baseURL。条目均注明文档出处。","inLanguage":"zh","url":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/","mainEntityOfPage":{"@type":"WebPage","@id":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/"},"datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Ethan Lyu","url":"https://github.com/ethan-cur"},"publisher":{"@type":"Organization","name":"QCode","url":"https://qcode.cc","description":"Independent API service"},"isAccessibleForFree":true},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Custom Base URL guides","item":"https://ethan-cur.github.io/claude-code-custom-base-url/"},{"@type":"ListItem","position":2,"name":"中文","item":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/"},{"@type":"ListItem","position":3,"name":"Claude Code、Codex CLI、Gemini CLI 与 OpenCode 自定义端点的环境变量和配置项","item":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"该设 ANTHROPIC_AUTH_TOKEN 还是 ANTHROPIC_API_KEY？","acceptedAnswer":{"@type":"Answer","text":"ANTHROPIC_AUTH_TOKEN 会变成 Authorization: Bearer，多数第三方网关用这个。ANTHROPIC_API_KEY 以 X-Api-Key 发送，设置后会替代 Claude 订阅。除非网关要求两个都带，只设一个。依据：Claude Code 环境变量文档。"}},{"@type":"Question","name":"Claude Code 的 settings.json 会覆盖我在 shell 里 export 的值吗？","acceptedAnswer":{"@type":"Answer","text":"多数会话会。文档写明：同一变量同时出现在 shell 和 settings 的 env 里时，以 settings 为准。export 看起来没生效时，先看 ~/.claude/settings.json。"}},{"@type":"Question","name":"Codex 的自定义 provider 应该写在哪儿？","acceptedAnswer":{"@type":"Answer","text":"写在用户级的 ~/.codex/config.toml。配置参考写明：项目里的 .codex/config.toml 覆盖不了 model_provider、model_providers 和 openai_base_url。"}},{"@type":"Question","name":"Gemini CLI 的 GOOGLE_GEMINI_BASE_URL 要不要带 /v1beta？","acceptedAnswer":{"@type":"Answer","text":"Gemini CLI 和 @google/genai SDK 会自己拼接 /v1beta，Base URL 里不要再写。OpenCode 的 google provider 不会自动加 /v1beta，所以它的 baseURL 必须带上。变量本身见 Gemini CLI 文档；要不要加 /v1beta，见 QCode 端点说明以及本站的 OpenCode / Gemini 页面。"}}]}]</script>
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/">Base URL 指南</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">速查表</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a> · <b>环境变量</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/">Cursor / Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/">评估中转</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/" hreflang="en">English</a> · <b>中文</b> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>自定义 API 端点的环境变量和配置项</h1>
+<p>我是 <a href="https://qcode.cc">qcode.cc</a> 的运营者。qcode.cc 是独立 API 服务，与 Anthropic、OpenAI、Google 没有从属或代销关系。文中示例用的是 QCode 路径，换掉主机名即可用于兼容的网关。</p>
+
+<p>把 Claude Code、Codex CLI、Gemini CLI 和 OpenCode 指到第三方端点时，常用的环境变量和配置项都在这页。这里不是把文档里的每一个变量都抄过来，只收录和自定义 Base URL、认证请求头、模型 ID、超时、代理相关的项。完整列表以各产品文档为准，若有出入以文档为准。</p>
+<p>我是 qcode.cc 的运营者，qcode.cc 是独立 API 服务。文末的 QCode 取值只是示例。配置片段与<a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/" hreflang="en">英文版</a>完全相同。</p>
+
+<h2>Claude Code</h2>
+<p>文档：<a href="https://code.claude.com/docs/en/env-vars">code.claude.com/docs/en/env-vars</a>（2026-12-05 核对）。变量可以写在 shell 里，也可以写在 <code>~/.claude/settings.json</code>、<code>.claude/settings.json</code> 或 <code>.claude/settings.local.json</code> 的 <code>env</code> 下。settings 文件里的值会按原样拷贝，<code>~</code> 和 <code>$HOME</code> 不会展开，路径必须写绝对路径。同一变量同时出现在 shell 和 settings 的 <code>env</code> 里时，多数会话以 settings 为准。</p>
+<pre><code># shell (this session)
+export ANTHROPIC_BASE_URL=&quot;https://gateway.example.com&quot;
+export ANTHROPIC_AUTH_TOKEN=&quot;YOUR_API_KEY&quot;
+
+# or ~/.claude/settings.json — applied however claude is launched
+{
+  &quot;env&quot;: {
+    &quot;ANTHROPIC_BASE_URL&quot;: &quot;https://gateway.example.com&quot;,
+    &quot;ANTHROPIC_AUTH_TOKEN&quot;: &quot;YOUR_API_KEY&quot;
+  }
+}</code></pre>
+<table><thead><tr><th>变量 / 配置项</th><th>文档说明</th></tr></thead><tbody>
+<tr><td><code>ANTHROPIC_BASE_URL</code></td><td>覆盖 API 端点，把请求转到代理或网关。从 v2.1.196 起，指向 <code>api.anthropic.com</code> 以外的主机时，Remote Control 不可用。Claude Code 会拼接 <code>/v1/messages</code>——除非网关另有说明，值本身不要带 <code>/v1</code>。</td></tr>
+<tr><td><code>ANTHROPIC_AUTH_TOKEN</code></td><td>用于 <code>Authorization</code> 请求头的值；Claude Code 会自动加上 <code>Bearer </code> 前缀。</td></tr>
+<tr><td><code>ANTHROPIC_API_KEY</code></td><td>以 <code>X-Api-Key</code> 发送。设置后会替代 Claude 订阅（<code>-p</code> 模式始终如此；交互模式需你同意一次）。要改回订阅，执行 <code>unset ANTHROPIC_API_KEY</code>。</td></tr>
+<tr><td><code>ANTHROPIC_MODEL</code></td><td>启动时使用的模型设置名。<code>--model</code> 和 <code>/model</code> 会覆盖它。文档写明：这个变量优先于 settings 里的 <code>model</code> 项，只有变量未设置时才用 settings。</td></tr>
+<tr><td><code>ANTHROPIC_CUSTOM_MODEL_OPTION</code></td><td>在 <code>/model</code> 列表里增加一条自定义模型（另有名称、说明、能力等相关变量）。适合网关专用的 ID。</td></tr>
+<tr><td><code>API_TIMEOUT_MS</code></td><td>每次尝试等待响应头的毫秒数（默认 600000）。不限制响应头到达之后流还能跑多久。设为 <code>0</code> 可取消这项限制（v2.1.305+）。</td></tr>
+<tr><td><code>API_FORCE_IDLE_TIMEOUT</code></td><td>覆盖流式响应 5 分钟的响应体空闲中止。<code>0</code> 关闭（网关分块间隔较长时有用）；<code>1</code> 对所有提供方都保持开启。</td></tr>
+<tr><td><code>CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS</code></td><td>字节级流式空闲看门狗，范围 10 秒到 30 分钟（v2.1.210+）。文档中事件级对应项是 <code>CLAUDE_STREAM_IDLE_TIMEOUT_MS</code>。</td></tr>
+<tr><td><code>CLAUDE_CODE_MAX_RETRIES</code></td><td>失败请求的重试次数（默认 10；较新版本还提到 <code>CLAUDE_CODE_RETRY_WATCHDOG</code>）。</td></tr>
+<tr><td><code>CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS</code></td><td>设为 <code>1</code> 可去掉预发布的 <code>anthropic-beta</code> 请求头及对应字段。网关报 "Unexpected value(s)" 或 "Extra inputs are not permitted" 时可以试试。</td></tr>
+<tr><td><code>CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK</code></td><td>设为 <code>1</code> 可关闭流式中途失败后的非流式回退（经代理时有时能避免工具被执行两次）。</td></tr>
+<tr><td><code>HTTPS_PROXY</code> / <code>https_proxy</code></td><td>文档确认 Claude Code 会读取（见 <code>CLAUDE_CODE_DISABLE_PROXY_SCHEME_REPAIR</code>，它会处理裸 <code>host:port</code>）。建议写成完整 URL，例如 <code>http://proxy.example.com:8080</code>。</td></tr>
+</tbody></table>
+<p>面向云厂商的相关变量（不是普通的第三方 OpenAI 风格中转）包括 <code>ANTHROPIC_BEDROCK_BASE_URL</code>、<code>ANTHROPIC_VERTEX_BASE_URL</code>、<code>ANTHROPIC_FOUNDRY_BASE_URL</code>，以及 <code>CLAUDE_CODE_USE_BEDROCK</code> / Vertex / Foundry 等开关。请直接看文档，不要和 <code>ANTHROPIC_BASE_URL</code> 混用。</p>
+
+<h2>Codex CLI</h2>
+<p>文档：<a href="https://learn.chatgpt.com/docs/config-file/config-advanced">高级配置</a>和 <a href="https://learn.chatgpt.com/docs/config-file/config-reference">配置参考</a>（2026-12-05 核对）。用户级文件是 <code>~/.codex/config.toml</code>。项目里的 <code>.codex/config.toml</code> 只在受信任的项目中加载，而且按配置参考，覆盖不了 <code>model_provider</code>、<code>model_providers</code> 和 <code>openai_base_url</code>——自定义 provider 请写在用户级文件里。</p>
+<pre><code># ~/.codex/config.toml
+model_provider = &quot;mygateway&quot;
+model = &quot;MODEL_ID&quot;
+
+[model_providers.mygateway]
+name = &quot;mygateway&quot;
+base_url = &quot;https://gateway.example.com/v1&quot;
+wire_api = &quot;responses&quot;
+env_key = &quot;MYGATEWAY_API_KEY&quot;</code></pre>
+<table><thead><tr><th>配置项</th><th>文档说明</th></tr></thead><tbody>
+<tr><td><code>model_provider</code></td><td>要使用的 provider id（须与某个 <code>[model_providers.&lt;id&gt;]</code> 或内置 id 对应）。</td></tr>
+<tr><td><code>model</code></td><td>发给该 provider 的模型 id。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.name</code></td><td>显示名称。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.base_url</code></td><td>API 基址。Codex 会请求 <code>POST {base_url}/responses</code>。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.wire_api</code></td><td>协议。配置参考：当前只支持 <code>responses</code>，不写则用这个默认值。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.env_key</code></td><td>提供 API Key 的环境变量名。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.requires_openai_auth</code></td><td>该 provider 使用 OpenAI 认证（默认 false）。有些网关会把它和 <code>~/.codex/auth.json</code> 里的 <code>OPENAI_API_KEY</code> 一起用。不要和 <code>env_key</code> 或命令式 <code>auth</code> 混用。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.http_headers</code> / <code>env_http_headers</code></td><td>静态请求头，或在环境变量存在时写入的请求头。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.request_max_retries</code></td><td>HTTP 请求重试次数（默认 4）。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.stream_max_retries</code></td><td>SSE 中断后的重试次数（默认 5）。</td></tr>
+<tr><td><code>model_providers.&lt;id&gt;.stream_idle_timeout_ms</code></td><td>SSE 空闲超时，单位毫秒（默认 300000）。</td></tr>
+</tbody></table>
+<p>保留的 provider id：<code>openai</code>、<code>ollama</code>、<code>lmstudio</code>、<code>amazon-bedrock</code>、<code>amazon-bedrock-runtime</code>、<code>gcp</code>。自定义网关请另起一个 id。</p>
+
+<h2>Gemini CLI（以及 Antigravity CLI）</h2>
+<p>Gemini CLI 的文档：<code>google-gemini/gemini-cli</code> 仓库中的 <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md">docs/reference/configuration.md</a>（2026-12-05 核对）。环境变量优先于 settings 文件，命令行参数又优先于环境变量。Gemini CLI 还会加载 <code>.env</code>（当前目录、向上查找，然后是 <code>~/.env</code>）。</p>
+<pre><code>export GOOGLE_GEMINI_BASE_URL=&quot;https://gateway.example.com&quot;
+export GEMINI_API_KEY=&quot;YOUR_API_KEY&quot;
+# HTTPS required except for localhost / 127.0.0.1 / [::1]</code></pre>
+<table><thead><tr><th>变量</th><th>文档说明</th></tr></thead><tbody>
+<tr><td><code>GOOGLE_GEMINI_BASE_URL</code></td><td>在使用 <code>gemini-api-key</code> 认证时，覆盖 Gemini API 的默认基址。必须是合法 URL；除 <code>localhost</code>、<code>127.0.0.1</code>、<code>[::1]</code> 外必须使用 HTTPS。</td></tr>
+<tr><td><code>GEMINI_API_KEY</code></td><td>Gemini API 的 Key。可写在 shell 或 <code>.env</code> 里。</td></tr>
+<tr><td><code>GEMINI_MODEL</code></td><td>默认模型 id，会覆盖内置默认值。</td></tr>
+<tr><td><code>GOOGLE_GENAI_API_VERSION</code></td><td>API 版本字符串（例如 <code>v1</code>），需要覆盖 SDK 默认版本时使用。</td></tr>
+<tr><td><code>GOOGLE_VERTEX_BASE_URL</code></td><td>Vertex AI 请求的基址（仅 Vertex 认证）。HTTPS 规则与 <code>GOOGLE_GEMINI_BASE_URL</code> 相同。</td></tr>
+<tr><td><code>GOOGLE_API_KEY</code></td><td>Google Cloud API Key，用于 Vertex AI express 模式——在自定义 Gemini API Key 端点上，不能代替 <code>GEMINI_API_KEY</code>。</td></tr>
+</tbody></table>
+<p>Gemini CLI 和 <code>@google/genai</code> 会自己拼接 <code>/v1beta</code>，Base URL 应停在这一段之前。若自己再写上 <code>/v1beta</code>，会变成 <code>/v1beta/v1beta/…</code> 并返回 404。Antigravity CLI（<code>agy</code>）同样使用 <code>GOOGLE_GEMINI_BASE_URL</code> + <code>GEMINI_API_KEY</code>；显示名称见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity 页面</a>（英文）。该页说明：<code>agy</code> 不加载 <code>.env</code>，也不读取 <code>GOOGLE_API_KEY</code>。</p>
+
+<h2>OpenCode</h2>
+<p>文档：<a href="https://opencode.ai/docs/providers/">opencode.ai/docs/providers</a>（2026-12-05 核对）。当前文档使用 <code>providers</code> 对象，并通过覆盖 <code>settings.baseURL</code> 把目录中的 provider 转到代理。<code>settings</code> 与所用 package 有关——只有该 package 支持的字段才会生效。</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;https://opencode.ai/config.json&quot;,
+  &quot;providers&quot;: {
+    &quot;anthropic&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://gateway.example.com/anthropic&quot; }
+    },
+    &quot;openai&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://gateway.example.com/v1&quot; }
+    },
+    &quot;google&quot;: {
+      &quot;settings&quot;: { &quot;baseURL&quot;: &quot;https://gateway.example.com/v1beta&quot; }
+    }
+  }
+}</code></pre>
+<table><thead><tr><th>配置项</th><th>文档说明</th></tr></thead><tbody>
+<tr><td><code>providers.&lt;id&gt;.settings.baseURL</code></td><td>覆盖目录中某个 provider（anthropic、openai、google，或自定义 id）的端点。</td></tr>
+<tr><td><code>providers.&lt;id&gt;.env</code></td><td>可提供凭证的环境变量名，按顺序尝试（自定义 provider）。</td></tr>
+<tr><td><code>providers.&lt;id&gt;.package</code></td><td>运行时 package，例如 <code>@opencode/ai/providers/openai-compatible</code> 或 <code>@opencode/ai/providers/anthropic</code>。</td></tr>
+<tr><td><code>providers.&lt;id&gt;.headers</code> / <code>body</code></td><td>额外 HTTP 请求头，或合并进每次请求体的 JSON 字段。</td></tr>
+</tbody></table>
+<p>较旧的 OpenCode 配置（以及一些第三方接入说明）使用 <code>provider</code> 对象和 <code>options.baseURL</code>。若你用的是当前 V2 版本，请按上面文档中的 <code>providers</code> / <code>settings.baseURL</code> 来写。QCode 的 <code>google</code> provider 必须在 <code>baseURL</code> 里带上 <code>/v1beta</code>（OpenCode 不会自动加）：<code>https://api.qcode.cc/gemini/v1beta</code>。详见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode 页面</a>（英文）。</p>
+
+<h2>QCode 示例（一把 Key，三条前缀）</h2>
+<p>取值来自 <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">docs.qcode.cc 端点说明</a>。需要就近接入时，把主机名换成 <code>asia.qcode.cc</code> 或 <code>us.qcode.cc</code>，路径保持不变。</p>
+<table><thead><tr><th>客户端</th><th>配置项</th><th>填写值</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td><code>ANTHROPIC_BASE_URL</code></td><td><code>https://api.qcode.cc/api</code></td></tr>
+<tr><td>Codex CLI</td><td><code>base_url</code></td><td><code>https://api.qcode.cc/openai</code></td></tr>
+<tr><td>OpenAI SDK / Cursor / Cline OpenAI Compatible</td><td><code>base_url</code> / Base URL</td><td><code>https://api.qcode.cc/openai/v1</code></td></tr>
+<tr><td>Gemini CLI、Antigravity CLI、<code>@google/genai</code></td><td><code>GOOGLE_GEMINI_BASE_URL</code></td><td><code>https://api.qcode.cc/gemini</code></td></tr>
+<tr><td>OpenCode 的 <code>google</code> provider</td><td><code>settings.baseURL</code></td><td><code>https://api.qcode.cc/gemini/v1beta</code></td></tr>
+</tbody></table>
+
+<h2>相关页面</h2>
+<p><a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/">Cursor 和 Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">配置速查表</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/">Base URL 指南</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/" hreflang="en">English</a></p>
+
+<p><em>内容于 2026-12-05 对照 docs.qcode.cc 核对。我是 qcode.cc 的运营者。价格见 <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>（无免费额度）。联系：hi@qcode.cc。</em></p>
+</main></body></html>

@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一把 API Key 接入 Cursor 和 Cline（OpenAI 兼容与 Anthropic Base URL）</title><meta name="description" content="把 Cursor 和 VS Code 里的 Cline 扩展指到第三方 API：在 Cursor Settings → Models 中设置 Override OpenAI / Anthropic Base URL，在 Cline 中选择 Anthropic 或 OpenAI Compatible。包括路径规则、模型 ID，以及 Cursor Tab 等不适用范围。">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">
+<link rel="alternate" hreflang="zh" href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Custom Base URL guides">
+<meta property="og:title" content="一把 API Key 接入 Cursor 和 Cline（OpenAI 兼容与 Anthropic Base URL）">
+<meta property="og:description" content="把 Cursor 和 VS Code 里的 Cline 扩展指到第三方 API：在 Cursor Settings → Models 中设置 Override OpenAI / Anthropic Base URL，在 Cline 中选择 Anthropic 或 OpenAI Compatible。包括路径规则、模型 ID，以及 Cursor Tab 等不适用范围。">
+<meta property="og:url" content="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"一把 API Key 接入 Cursor 和 Cline（OpenAI 兼容与 Anthropic Base URL）","description":"把 Cursor 和 VS Code 里的 Cline 扩展指到第三方 API：在 Cursor Settings → Models 中设置 Override OpenAI / Anthropic Base URL，在 Cline 中选择 Anthropic 或 OpenAI Compatible。包括路径规则、模型 ID，以及 Cursor Tab 等不适用范围。","inLanguage":"zh","url":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/","mainEntityOfPage":{"@type":"WebPage","@id":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/"},"datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Ethan Lyu","url":"https://github.com/ethan-cur"},"publisher":{"@type":"Organization","name":"QCode","url":"https://qcode.cc","description":"Independent API service"},"isAccessibleForFree":true},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Custom Base URL guides","item":"https://ethan-cur.github.io/claude-code-custom-base-url/"},{"@type":"ListItem","position":2,"name":"中文","item":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/"},{"@type":"ListItem","position":3,"name":"一把 API Key 接入 Cursor 和 Cline（OpenAI 兼容与 Anthropic Base URL）","item":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cursor 的 OpenAI 和 Anthropic Base URL Override 能同时打开吗？","acceptedAnswer":{"@type":"Answer","text":"按 QCode 的 Cursor 指南在 Cursor 3.31.15 上的核对（2026-12-04）：两个一起开，可能会把 Claude 请求发到 OpenAI 端点，出现 422 或 model_not_available_on_endpoint。一次只开一个：Claude 走 Anthropic，GPT 和国产模型走 OpenAI。"}},{"@type":"Question","name":"为什么设置了自定义 Key，Cursor Tab 还是没变化？","acceptedAnswer":{"@type":"Answer","text":"OpenAI 帮助中心关于在 Cursor 中使用 OpenAI 模型的说明写明：自带 Key 适用于本地 Chat 和 Agent，不适用于 Cursor Tab、Auto、Cloud / Background Agents、Automations、Cursor CLI，以及 Cursor 的 API 和 SDK。Tab 会继续使用 Cursor 提供的模型。"}},{"@type":"Question","name":"Cline 里调用 Claude 应该选哪个 Provider？","acceptedAnswer":{"@type":"Answer","text":"选 Anthropic，并填写自定义 Base URL。Cline 文档中的 OpenAI Compatible（Base URL、API Key、Model ID）用于 OpenAI 兼容端点。如果网关的 Claude 只走 Anthropic 路径，把 claude-* 填到 OpenAI Compatible 会失败。"}},{"@type":"Question","name":"Cline 的 OpenAI Compatible 只填了主机、没写 /v1，为什么 404？","acceptedAnswer":{"@type":"Answer","text":"Cline 的 OpenAI Compatible 文档要求填写提供方自己的端点，而不是 https://api.openai.com/v1。从 Cline v4.1.25 起，OpenAI Compatible 会原样使用你填写的 Base URL，不再自动补 /v1。对接 QCode 时必须写成 https://api.qcode.cc/openai/v1。"}}]},{"@context":"https://schema.org","@type":"HowTo","name":"用一把第三方 API Key 接入 Cursor 或 Cline","description":"在编辑器里选 Anthropic 或 OpenAI 兼容提供方，粘贴 Key，填上对应的 Base URL，再添加该端点实际提供的模型 ID。编辑器自测失败时，用 curl 复测同一路径。","step":[{"@type":"HowToStep","position":1,"name":"先分清模型要走哪条协议","text":"在不少中转（包括 QCode）上，Claude 模型走 Anthropic Messages 路径；GPT 和多数国产模型走 OpenAI 兼容路径。除非网关写明支持，不要把 claude-* 发到 /chat/completions。"},{"@type":"HowToStep","position":2,"name":"Cursor 里一次只开一个 Override","text":"打开 Cursor Settings → Models：用 Claude 时填写 Anthropic API Key 和 Override Anthropic Base URL，并关掉 OpenAI 的 Override；用 GPT 或国产模型时走 OpenAI API Key 和 Override OpenAI Base URL。"},{"@type":"HowToStep","position":3,"name":"配置 Cline 的 API Provider","text":"Cline Settings → API Configuration：Claude 选 Anthropic 并启用 Use custom base URL；GPT 和国产模型选 OpenAI Compatible（Base URL、API Key、Model ID）。字段说明见 Cline 的 OpenAI Compatible 文档。"},{"@type":"HowToStep","position":4,"name":"填写准确的模型 ID 并测试","text":"使用端点列表里的 ID。若编辑器的 Verify 失败，用 curl 打同一路径；curl 能返回 JSON 的 200/401，说明问题在编辑器配置，不在 Key。"}],"url":"https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/"}]</script>
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/">Base URL 指南</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">速查表</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">环境变量</a> · <b>Cursor / Cline</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/">评估中转</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/" hreflang="en">English</a> · <b>中文</b> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>一把 API Key 接入 Cursor 和 Cline</h1>
+<p>我是 <a href="https://qcode.cc">qcode.cc</a> 的运营者。qcode.cc 是独立 API 服务，与 Anthropic、OpenAI、Google 没有从属或代销关系。文中示例用的是 QCode 路径，换掉主机名即可用于兼容的网关。</p>
+
+<p>只要把对应的 OpenAI 兼容或 Anthropic Base URL 填对，同一把第三方 Key 可以同时用在 Cursor 和 VS Code 里的 Cline 扩展上。本页是精简版步骤，以及最容易导致 404、401 和 <code>model_not_available_on_endpoint</code> 的填法。</p>
+<p>依据：<a href="https://docs.cline.bot/provider-config/openai-compatible">Cline 的 OpenAI Compatible 说明</a>、<a href="https://help.openai.com/en/articles/20001506-using-openai-models-in-cursor">OpenAI 帮助中心：在 Cursor 中使用 OpenAI 模型</a>（自带 Key 的适用范围）。QCode 示例以及 Cursor 3.31.15 的字段名称，核对于 <a href="https://docs.qcode.cc/en/docs/ide/cursor">QCode 的 Cursor 指南</a>和 <a href="https://docs.qcode.cc/en/docs/ide/cline">Cline 指南</a>（2026-12-04）。Cursor 的界面文案可能会变，请以 <code>Cursor Settings → Models</code> 和 Cursor 自己的说明为准。我是 qcode.cc 的运营者，qcode.cc 是独立 API 服务。配置片段与<a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/" hreflang="en">英文版</a>完全相同。</p>
+
+<h2>该填哪条 Base URL</h2>
+<p>编辑器会自己拼接 API 路径。只填前缀，不要末尾斜杠，也不要自己加上 <code>/chat/completions</code> 或 <code>/v1/messages</code>。</p>
+<table><thead><tr><th>你要调用的模型</th><th>一般填法</th><th>QCode 示例</th></tr></thead><tbody>
+<tr><td>Claude 模型（Anthropic Messages）</td><td>Anthropic Base URL —— 客户端会拼接 <code>/v1/messages</code></td><td><code>https://api.qcode.cc/api</code></td></tr>
+<tr><td>GPT 和多数国产模型（OpenAI Chat Completions）</td><td>OpenAI 兼容 Base URL —— 客户端会拼接 <code>/chat/completions</code> 或 <code>/models</code></td><td><code>https://api.qcode.cc/openai/v1</code></td></tr>
+</tbody></table>
+<p>在 QCode 上，Claude ID 不能走 OpenAI 路径，GPT ID 也不能走 Anthropic 路径。用错了会返回 <code>model_not_available_on_endpoint</code>，这是协议不匹配，不是 Key 坏了。在线型号：<a href="https://qcode.cc/en/models">qcode.cc/en/models</a>。其他网关请以对方文档为准。</p>
+<pre><code># Confirm the OpenAI-compatible path before pasting into the editor
+curl -sS -H &quot;Authorization: Bearer YOUR_API_KEY&quot; \
+  https://api.qcode.cc/openai/v1/models</code></pre>
+<pre><code># Confirm the Anthropic path
+curl -sS -X POST https://api.qcode.cc/api/v1/messages \
+  -H &quot;Authorization: Bearer YOUR_API_KEY&quot; \
+  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -H &quot;content-type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;:&quot;claude-sonnet-5-5&quot;,&quot;max_tokens&quot;:16,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;ping&quot;}]}&#x27; </code></pre>
+
+<h2>Cursor</h2>
+<p>打开 <code>Cursor Settings → Models</code>（不少版本可用 <code>Ctrl+,</code> / <code>Cmd+,</code>，或 <code>Ctrl/Cmd+Shift+J</code>）。一般能看到 OpenAI 和 Anthropic 两套 API Key，各自带一个 “Override … Base URL” 开关。</p>
+<ol>
+<li>先登录 Cursor 账号。较新的版本会在进入 Models 设置前要求登录；这是 Cursor 账号本身的要求，第三方 Key 替代不了这一步。</li>
+<li><strong>调用 Claude：</strong>把 Key 填在 Anthropic API 下，打开 <code>Override Anthropic Base URL</code>，填入 Anthropic 前缀（QCode：<code>https://api.qcode.cc/api</code>）。保持 <code>Override OpenAI Base URL</code> 关闭且为空。如列表里没有，用 <code>+ Add model</code> 添加 Claude 模型 id（例如 <code>claude-sonnet-5-5</code> 或 <code>claude-opus-5-5</code>）并勾选启用；若该版本仍有 Verify 按钮，先点一次。</li>
+<li><strong>调用 GPT 或国产模型：</strong>把同一把 Key 填在 OpenAI API 下，打开 <code>Override OpenAI Base URL</code>，填入 OpenAI 兼容前缀（QCode：<code>https://api.qcode.cc/openai/v1</code>）。添加准确的模型 id（例如 <code>gpt-6.2-sol</code> 或 <code>glm-5.3</code>）。</li>
+<li>调用 Claude 时，不要两个 Override 一起开。在 Cursor 3.31.15 上，这样可能把 Claude 请求发到 OpenAI 端点，出现 422 或 <code>model_not_available_on_endpoint</code>。换模型家族时再切换 Override。</li>
+</ol>
+<p>需要心里有数的限制（来自 <a href="https://help.openai.com/en/articles/20001506-using-openai-models-in-cursor">OpenAI 的 Cursor 帮助文章</a>及其中对自带 Key 行为的说明）：</p>
+<ul>
+<li>自带 Key 适用于本地 Chat 和 Agent。<em>不适用于</em> Cursor Tab、Auto、Cloud 或 Background Agents、Automations、Cursor CLI，以及 Cursor 的 API 和 SDK。填了 Base URL 之后，Tab 不会改走你的网关——这是设计如此。</li>
+<li>请求仍会经过 Cursor 后端做提示词组装；自定义 Key 并不等于编辑器直连网关。若需要客户端直接访问网关，可用 Claude Code、Codex CLI、Cline 等本地工具。</li>
+<li>在 Cursor Teams / Enterprise 方案上，第三方模型请求除网关费用外，可能仍按 Cursor 的 token 费率计费。请查看 Cursor 当前方案说明。</li>
+<li>若 Verify 失败，但上面的 curl 能返回 JSON，检查是否多了末尾斜杠、OpenAI 路径是否漏了 <code>/v1</code>，以及模型 id 是否属于当前协议。</li>
+</ul>
+<p>QCode 的分步截图：<a href="https://docs.qcode.cc/en/docs/ide/cursor">docs.qcode.cc 的 Cursor 指南</a>。</p>
+
+<h2>Cline（VS Code 扩展）</h2>
+<p>OpenAI 兼容提供方的配置见 <a href="https://docs.cline.bot/provider-config/openai-compatible">Cline 的 OpenAI Compatible 文档</a>：打开 Cline 设置（齿轮），将 <strong>API Provider</strong> 设为 <strong>OpenAI Compatible</strong>，再填写 <strong>Base URL</strong>、<strong>API Key</strong> 和 <strong>Model ID</strong>。Base URL 是提供方自己的端点，不是 <code>https://api.openai.com/v1</code>。</p>
+<p>调用 Claude 时，改选 Cline 的 <strong>Anthropic</strong> 提供方，打开 <strong>Use custom base URL</strong>，填入 Anthropic 前缀。</p>
+<table><thead><tr><th>目标</th><th>API Provider</th><th>QCode 的 Base URL</th><th>模型 ID 示例</th></tr></thead><tbody>
+<tr><td>Claude</td><td>Anthropic，并启用 “Use custom base URL”</td><td><code>https://api.qcode.cc/api</code></td><td><code>claude-opus-5-5</code>、<code>claude-sonnet-5-5</code></td></tr>
+<tr><td>GPT 或国产模型</td><td>OpenAI Compatible</td><td><code>https://api.qcode.cc/openai/v1</code></td><td><code>gpt-6.2-sol</code>、<code>glm-5.3</code></td></tr>
+</tbody></table>
+<ul>
+<li><strong>OpenAI Compatible 的地址要带上 <code>/v1</code>。</strong>从 Cline v4.1.25 起，OpenAI Compatible 会原样使用你填写的 Base URL，不再自动补 <code>/v1</code>。对接 QCode 时漏写会返回 HTTP 404。（「客户端总会自己加 /v1」这个习惯在这里不成立。）</li>
+<li>Anthropic 的自定义 Base URL 不要带 <code>/v1</code> 或 <code>/v1/messages</code>。Cline 会再拼 <code>/v1/messages</code>；路径重复时会报 <code>Invalid URL (POST /v1/v1/messages)</code>。</li>
+<li>OpenAI Compatible 模式下，模型列表可能是空的——手动输入 id 即可。Anthropic 模式下尽量从列表里选，以免和扩展预期的名称不一致。</li>
+<li>Cline 4.1.27 的 Anthropic 流式解析不接受 <code>web_search_tool_result</code> 块。如果出现红色 “Type validation failed” 并提到这个类型，到 Feature Settings → AGENT 关闭 <strong>Web Search</strong>，再重新加载窗口。这和 Key、Base URL 无关。</li>
+<li>Cline 桌面版思路相同（选择提供方 + 自定义 Base URL），但界面不同；本页描述的是 VS Code 扩展。当前 Cline 已从内置 Google Gemini 提供方界面去掉自定义 Base URL，所以这里不介绍在 Cline 里原生接入 Gemini 的方法。</li>
+</ul>
+<p>QCode 的截图步骤：<a href="https://docs.qcode.cc/en/docs/ide/cline">docs.qcode.cc 的 Cline 指南</a>。</p>
+
+<h2>Cursor 和 Claude Code 一起用</h2>
+<p>Cursor 的 Chat / Composer 走上面的 Models 设置。集成终端里的 <code>claude</code> CLI 则走 <code>ANTHROPIC_BASE_URL</code> 和 <code>ANTHROPIC_AUTH_TOKEN</code>（或 <code>~/.claude/settings.json</code> 的 <code>env</code>）。两套配置互不影响，可以共用一把 Key。参见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">环境变量说明</a>和 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a>。</p>
+
+<h2>相关页面</h2>
+<p><a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/">排查报错</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/">环境变量</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/zh/">配置速查表</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/">如何评估中转</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/" hreflang="en">English</a></p>
+
+<p><em>内容于 2026-12-05 对照 docs.qcode.cc 核对。我是 qcode.cc 的运营者。价格见 <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>（无免费额度）。联系：hi@qcode.cc。</em></p>
+</main></body></html>

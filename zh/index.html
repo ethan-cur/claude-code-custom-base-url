@@ -25,7 +25,7 @@ td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background
 <body><main><nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/" hreflang="en">English</a> · <b>中文</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/ru/" hreflang="ru">Русский</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/pt/" hreflang="pt">Português</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/ko/" hreflang="ko">한국어</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
 <h1>Claude Code 与 Codex CLI 自定义 Base URL 配置指南</h1>
 <p>把 <strong>Claude Code</strong>、<strong>Codex CLI</strong>（以及任意 OpenAI SDK）接到 API 中转站、LLM 网关、公司代理或自建路由上的完整步骤，附常见报错排查表。内容不绑定任何服务商，2026 年 11 月对照官方文档核对。</p>
-<p>快捷工具：<a href="https://ethan-cur.github.io/claude-code-config-generator/" rel="nofollow">配置生成器</a> · <a href="https://ethan-cur.github.io/llm-endpoint-check/" rel="nofollow">端点检测脚本</a></p>
+<p>快捷工具：<a href="https://ethan-cur.github.io/claude-code-config-generator/" rel="nofollow">配置生成器</a> · <a href="https://ethan-cur.github.io/llm-endpoint-check/" rel="nofollow">端点检测脚本</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/" rel="nofollow">排查报错</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/" rel="nofollow">环境变量</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/" rel="nofollow">Cursor 和 Cline</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/" rel="nofollow">如何评估中转</a></p>
 <h2>1. 哪个地址填在哪里</h2>
 <p>每个客户端都会在 Base URL 后面自动拼上自己的路径。大多数"连不上"都是前缀填错了。</p>
 <markdown-accessiblity-table><table role="table">
@@ -51,7 +51,7 @@ td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background
 <td><code class="notranslate">https://gateway.example.com/v1</code></td>
 </tr>
 <tr>
-<td>OpenAI SDK、Cursor、Cline（OpenAI 模式）</td>
+<td>OpenAI SDK、<a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/" rel="nofollow">Cursor、Cline</a>（OpenAI 模式）</td>
 <td><code class="notranslate">base_url</code> / <code class="notranslate">baseURL</code> / <code class="notranslate">OPENAI_BASE_URL</code></td>
 <td><code class="notranslate">/chat/completions</code>、<code class="notranslate">/models</code></td>
 <td><code class="notranslate">https://gateway.example.com/v1</code></td>
@@ -126,6 +126,7 @@ codex</pre></div>
 <li><code class="notranslate">openai</code>、<code class="notranslate">ollama</code>、<code class="notranslate">lmstudio</code> 是保留的 provider ID。如果只想把内置 OpenAI provider 指到代理，官方提供 <code class="notranslate">openai_base_url = "..."</code>。</li>
 </ul>
 <h2>4. OpenAI SDK 和其他客户端</h2>
+<p>Cursor 和 VS Code 里的 Cline 扩展（OpenAI 兼容或 Anthropic Base URL）见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/" rel="nofollow">Cursor 和 Cline 指南</a>。若要自己测量任意中转，见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/" rel="nofollow">如何评估中转</a>。</p>
 <div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-k">export</span> OPENAI_BASE_URL=<span class="pl-s"><span class="pl-pds">"</span>https://gateway.example.com/v1<span class="pl-pds">"</span></span>
 <span class="pl-k">export</span> OPENAI_API_KEY=<span class="pl-s"><span class="pl-pds">"</span>YOUR_API_KEY<span class="pl-pds">"</span></span></pre></div>
 <div class="highlight highlight-source-python"><pre class="notranslate"><span class="pl-k">from</span> <span class="pl-s1">openai</span> <span class="pl-k">import</span> <span class="pl-v">OpenAI</span>
@@ -141,6 +142,7 @@ curl -sS https://gateway.example.com/v1/messages \
   -d <span class="pl-s"><span class="pl-pds">'</span>{"model":"MODEL_ID","max_tokens":16,"messages":[{"role":"user","content":"ping"}]}<span class="pl-pds">'</span></span></pre></div>
 <p>或者用 <a href="https://github.com/ethan-cur/llm-endpoint-check">llm-endpoint-check</a> 一次跑完所有检查并测延迟。</p>
 <h2>6. 常见问题排查</h2>
+<p>更完整的步骤和可复制片段见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/" rel="nofollow">排查自定义 Base URL 报错</a>。环境变量对照见 <a href="https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/" rel="nofollow">环境变量说明</a>。</p>
 <markdown-accessiblity-table><table role="table">
 <thead>
 <tr>

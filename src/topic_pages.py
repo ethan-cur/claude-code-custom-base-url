@@ -1,5 +1,6 @@
 """English search-intent topic pages: troubleshooting, env-vars, cursor-cline, compare."""
 from seo import faq_page, howto_page
+import topic_snippets as snip
 
 CLAUDE_DOCS = "https://code.claude.com/docs/en/env-vars"
 CODEX_ADV = "https://learn.chatgpt.com/docs/config-file/config-advanced"
@@ -17,88 +18,21 @@ MODELS = "https://qcode.cc/en/models"
 PRICING = "https://qcode.cc/en/pricing"
 
 
+def lang_alts(BASE, slug):
+    return [("en", f"{BASE}/{slug}/"), ("zh", f"{BASE}/zh/{slug}/")]
+
+
 def register(en_page, pre, BASE):
     _troubleshooting(en_page, pre, BASE)
     _env_vars(en_page, pre, BASE)
     _cursor_cline(en_page, pre, BASE)
     _compare(en_page, pre, BASE)
+    from topic_pages_zh import register as register_zh
+    register_zh(en_page, pre, BASE)
 
 
 def _troubleshooting(en_page, pre, BASE):
-    curl = '''# Replace the host with your gateway. A useful result is JSON (401/400/200), not HTML.
-KEY="YOUR_API_KEY"
-
-# Anthropic path (what Claude Code calls). Base URL should NOT include /v1.
-curl -sS -D- -o /tmp/cc-body -X POST "$ANTHROPIC_BASE_URL/v1/messages" \\
-  -H "Authorization: Bearer $KEY" -H "anthropic-version: 2023-06-01" \\
-  -H "content-type: application/json" \\
-  -d '{"model":"MODEL_ID","max_tokens":16,"messages":[{"role":"user","content":"ping"}]}'
-head -n 20 /tmp/cc-body
-
-# OpenAI Chat Completions (SDKs, Cursor, Cline OpenAI-compatible). Base URL usually includes /v1.
-curl -sS "$OPENAI_BASE_URL/models" -H "Authorization: Bearer $KEY"
-
-# Codex CLI Responses API. Codex posts to {base_url}/responses.
-curl -sS -o /dev/null -w '%{http_code} %{content_type}\\n' -X POST "$CODEX_BASE_URL/responses" \\
-  -H "Authorization: Bearer $KEY" -H "content-type: application/json" \\
-  -d '{"model":"MODEL_ID","input":"ping"}' '''
-
-    claude_env = '''export ANTHROPIC_BASE_URL="https://gateway.example.com"   # no /v1, no trailing slash
-export ANTHROPIC_AUTH_TOKEN="YOUR_API_KEY"               # Authorization: Bearer …
-# If the gateway wants X-Api-Key instead, unset AUTH_TOKEN and use:
-# export ANTHROPIC_API_KEY="YOUR_API_KEY"
-# optional:
-# export ANTHROPIC_MODEL="claude-opus-5-5"
-# export API_TIMEOUT_MS="1200000"'''
-
-    claude_settings = '''{
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://gateway.example.com",
-    "ANTHROPIC_AUTH_TOKEN": "YOUR_API_KEY",
-    "API_TIMEOUT_MS": "1200000"
-  }
-}'''
-
-    codex_toml = '''# ~/.codex/config.toml  (user-level — not a project .codex/config.toml)
-model_provider = "mygateway"
-model = "MODEL_ID"
-
-[model_providers.mygateway]
-name = "mygateway"
-base_url = "https://gateway.example.com/v1"
-wire_api = "responses"
-env_key = "MYGATEWAY_API_KEY"
-request_max_retries = 4
-stream_max_retries = 5
-stream_idle_timeout_ms = 300000'''
-
-    qcode_claude = '''export ANTHROPIC_BASE_URL="https://api.qcode.cc/api"
-export ANTHROPIC_AUTH_TOKEN="cr_your_key"'''
-
-    qcode_codex = '''# ~/.codex/config.toml
-model_provider = "qcode"
-model = "gpt-6.2-sol"
-
-[model_providers.qcode]
-name = "qcode"
-base_url = "https://api.qcode.cc/openai"
-wire_api = "responses"
-requires_openai_auth = true
-
-# ~/.codex/auth.json
-# { "OPENAI_API_KEY": "cr_your_key" }'''
-
-    timeout_env = '''# Claude Code — official names from the env-vars docs
-export API_TIMEOUT_MS="1200000"            # time to receive response headers (default 600000)
-export API_FORCE_IDLE_TIMEOUT="0"          # turn off the 5-minute body-idle abort on a slow stream
-# optional finer control (byte-level watchdog, 10s–30min, Claude Code v2.1.210+)
-# export CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS="600000"
-
-# Codex CLI — official [model_providers] keys
-# stream_idle_timeout_ms = 600000
-# stream_max_retries = 8
-# request_max_retries = 6'''
-
+    curl, claude_env, claude_settings, codex_toml, qcode_claude, qcode_codex, timeout_env = snip.curl, snip.claude_env, snip.claude_settings, snip.codex_toml, snip.qcode_claude, snip.qcode_codex, snip.timeout_env
     howto = howto_page(
         "Diagnose a custom Base URL error in Claude Code or Codex CLI",
         "Test the gateway with curl, confirm the path the client appends, check the auth header, then fix config.toml or environment variables.",
@@ -220,47 +154,12 @@ export API_FORCE_IDLE_TIMEOUT="0"          # turn off the 5-minute body-idle abo
         inner,
         faq=faq,
         howto=howto,
+        alternates=lang_alts(BASE, "troubleshooting"),
     )
 
 
 def _env_vars(en_page, pre, BASE):
-    claude_snip = '''# shell (this session)
-export ANTHROPIC_BASE_URL="https://gateway.example.com"
-export ANTHROPIC_AUTH_TOKEN="YOUR_API_KEY"
-
-# or ~/.claude/settings.json — applied however claude is launched
-{
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://gateway.example.com",
-    "ANTHROPIC_AUTH_TOKEN": "YOUR_API_KEY"
-  }
-}'''
-    codex_snip = '''# ~/.codex/config.toml
-model_provider = "mygateway"
-model = "MODEL_ID"
-
-[model_providers.mygateway]
-name = "mygateway"
-base_url = "https://gateway.example.com/v1"
-wire_api = "responses"
-env_key = "MYGATEWAY_API_KEY"'''
-    gemini_snip = '''export GOOGLE_GEMINI_BASE_URL="https://gateway.example.com"
-export GEMINI_API_KEY="YOUR_API_KEY"
-# HTTPS required except for localhost / 127.0.0.1 / [::1]'''
-    opencode_snip = '''{
-  "$schema": "https://opencode.ai/config.json",
-  "providers": {
-    "anthropic": {
-      "settings": { "baseURL": "https://gateway.example.com/anthropic" }
-    },
-    "openai": {
-      "settings": { "baseURL": "https://gateway.example.com/v1" }
-    },
-    "google": {
-      "settings": { "baseURL": "https://gateway.example.com/v1beta" }
-    }
-  }
-}'''
+    claude_snip, codex_snip, gemini_snip, opencode_snip = snip.claude_snip, snip.codex_snip, snip.gemini_snip, snip.opencode_snip
     faq = faq_page([
         ("Should I set ANTHROPIC_AUTH_TOKEN or ANTHROPIC_API_KEY?",
          "ANTHROPIC_AUTH_TOKEN becomes Authorization: Bearer, which most third-party gateways expect. ANTHROPIC_API_KEY is sent as X-Api-Key and, when set, overrides a Claude subscription. Set one unless the gateway documents both. Source: Claude Code env-vars docs."),
@@ -356,19 +255,12 @@ export GEMINI_API_KEY="YOUR_API_KEY"
         "Environment variables and config keys for a custom API endpoint",
         inner,
         faq=faq,
+        alternates=lang_alts(BASE, "env-vars"),
     )
 
 
 def _cursor_cline(en_page, pre, BASE):
-    curl_oa = '''# Confirm the OpenAI-compatible path before pasting into the editor
-curl -sS -H "Authorization: Bearer YOUR_API_KEY" \\
-  https://api.qcode.cc/openai/v1/models'''
-    curl_ant = '''# Confirm the Anthropic path
-curl -sS -X POST https://api.qcode.cc/api/v1/messages \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
-  -H "anthropic-version: 2023-06-01" \\
-  -H "content-type: application/json" \\
-  -d '{"model":"claude-sonnet-5-5","max_tokens":16,"messages":[{"role":"user","content":"ping"}]}' '''
+    curl_oa, curl_ant = snip.curl_oa, snip.curl_ant
     howto = howto_page(
         "Point Cursor or Cline at one third-party API key",
         "Pick the Anthropic or OpenAI-compatible provider in the editor, paste the key, set the matching Base URL, add a model ID that the endpoint actually serves, then verify with curl if the editor test fails.",
@@ -455,21 +347,12 @@ curl -sS -X POST https://api.qcode.cc/api/v1/messages \\
         inner,
         faq=faq,
         howto=howto,
+        alternates=lang_alts(BASE, "cursor-cline"),
     )
 
 
 def _compare(en_page, pre, BASE):
-    bench = '''curl -fsSLO https://raw.githubusercontent.com/ethan-cur/llm-relay-bench/main/relay_bench.py
-export LLM_API_KEY="YOUR_API_KEY"   # read from the environment, never passed on the command line
-
-# Anthropic path (what Claude Code uses). Use a model id the endpoint actually serves.
-python3 relay_bench.py --anthropic https://gateway.example.com --anthropic-model MODEL_ID \\
-  --runs 10 --label "city, ISP, wired-or-wifi" --out result.json
-
-# OpenAI Chat Completions + Codex Responses
-python3 relay_bench.py --openai https://gateway.example.com/v1 --openai-model MODEL_ID \\
-  --responses https://gateway.example.com/v1 --responses-model MODEL_ID \\
-  --runs 10 --label "city, ISP, wired-or-wifi" --out result.json'''
+    bench = snip.bench
     howto = howto_page(
         "Evaluate an LLM API relay before you depend on it",
         "Measure time to first token yourself, confirm each protocol path, read billing rules, and treat model-id echo as a signal rather than proof.",
@@ -547,4 +430,5 @@ python3 relay_bench.py --openai https://gateway.example.com/v1 --openai-model MO
         inner,
         faq=faq,
         howto=howto,
+        alternates=lang_alts(BASE, "compare"),
     )
