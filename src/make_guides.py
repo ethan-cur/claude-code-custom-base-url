@@ -4,6 +4,7 @@ Run from the repo root: python3 src/make_guides.py"""
 import html, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from guides_data import T, LANGS, NAMES, BASE
+from seo import extract_faq_pairs, faq_page, head_extras
 E = html.escape
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATE = "2026-12-05"
@@ -57,15 +58,16 @@ ROWS = [("Claude Code","ANTHROPIC_BASE_URL","https://api.qcode.cc/api"),
 
 def pre(s): return f"<pre><code>{E(s)}</code></pre>"
 
-def page(title, desc, canonical, body, alternates=None, lang="en"):
+def page(title, desc, canonical, body, alternates=None, lang="en", faq=None):
     alt = ""
     if alternates:
         for l, u in alternates: alt += f'<link rel="alternate" hreflang="{l}" href="{u}">\n'
         alt += f'<link rel="alternate" hreflang="x-default" href="{alternates[0][1]}">\n'
+    extras = head_extras(title, desc, canonical, lang, alternates=alternates, faq=faq, add_self_hreflang=not alternates)
     return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canonical}">
-{alt}<style>{STYLE}</style></head>
+{alt}{extras}<style>{STYLE}</style></head>
 <body><main>
 {body}
 </main></body></html>
@@ -116,7 +118,8 @@ FOOT = f'<p><em>Facts checked against docs.qcode.cc on {DATE}. I run qcode.cc. P
 def en_page(rel, title, desc, h1, inner):
     cur = rel.replace("index.html", "")
     body = f"{en_nav(cur)}\n<h1>{h1}</h1>\n{DISC}\n{inner}\n{FOOT}"
-    write(rel, page(title, desc, f"{BASE}/{cur}", body))
+    faq = faq_page(extract_faq_pairs(inner)) if "partner-faq" in rel else None
+    write(rel, page(title, desc, f"{BASE}/{cur}", body, faq=faq))
     URLS.append(f"{BASE}/{cur}")
 
 en_page("antigravity/index.html",

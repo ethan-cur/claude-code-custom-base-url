@@ -1,5 +1,7 @@
 """Render src/*.md to static pages via the GitHub Markdown API (gh CLI). Run from repo root."""
-import html, json, os, subprocess
+import html, json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from seo import head_extras
 BASE = "https://ethan-cur.github.io/claude-code-custom-base-url/"
 LANGS = {
   "en": ("English", "", "Use Claude Code & Codex CLI with a custom Base URL (ANTHROPIC_BASE_URL, config.toml) + troubleshooting",
@@ -21,11 +23,13 @@ alt = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{v[1]}">' for
 for lang, (name, path, title, desc) in LANGS.items():
     body = gfm(open(f"src/{lang}.md", encoding="utf-8").read())
     nav = " · ".join(f'<b>{n}</b>' if l == lang else f'<a href="{BASE}{p}" hreflang="{l}">{n}</a>' for l, (n, p, _, _) in LANGS.items())
+    alts = [(l, BASE + v[1]) for l, v in LANGS.items()]
+    extras = head_extras(title, desc, BASE + path, lang, alternates=alts)
     page = f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{BASE}{path}">
 {alt}
-<style>body{{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}}main{{max-width:920px;margin:0 auto;padding:22px 18px 60px}}
+{extras}<style>body{{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}}main{{max-width:920px;margin:0 auto;padding:22px 18px 60px}}
 a{{color:#0969da}}nav{{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}}pre{{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}}
 code{{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}}pre code{{background:none;padding:0}}table{{border-collapse:collapse;display:block;overflow:auto}}
 td,th{{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}}th{{background:#f6f8fa}}h1,h2{{border-bottom:1px solid #d8dee4;padding-bottom:.3em}}</style></head>
