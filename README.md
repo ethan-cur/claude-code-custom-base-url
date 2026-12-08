@@ -26,6 +26,7 @@ Sources are in [`src/`](src/) (one Markdown file per language). `python3 src/mak
 - [Cursor and Cline](https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/): one key in Cursor (Override OpenAI / Anthropic Base URL) and in Cline (Anthropic or OpenAI Compatible).
 - [How to evaluate a relay](https://ethan-cur.github.io/claude-code-custom-base-url/compare/): measure latency and protocol coverage with [llm-relay-bench](https://github.com/ethan-cur/llm-relay-bench); billing transparency; no competitor ranking.
 - Simplified Chinese versions of the four pages above: [排查报错](https://ethan-cur.github.io/claude-code-custom-base-url/zh/troubleshooting/) · [环境变量](https://ethan-cur.github.io/claude-code-custom-base-url/zh/env-vars/) · [Cursor 和 Cline](https://ethan-cur.github.io/claude-code-custom-base-url/zh/cursor-cline/) · [如何评估中转](https://ethan-cur.github.io/claude-code-custom-base-url/zh/compare/).
+- [New models on QCode (2026-12)](https://ethan-cur.github.io/claude-code-custom-base-url/models/): GPT-6.2 Sol / Astra, GPT-6.1 Terra, Gemini 4 Neon and GPT Image 2.6 with listed prices and the Base URL each one needs (live list: [qcode.cc/models](https://qcode.cc/models)).
 - [Antigravity CLI (agy)](https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/): `GOOGLE_GEMINI_BASE_URL`, `settings.json` and the 404 fix.
 - [OpenCode](https://ethan-cur.github.io/claude-code-custom-base-url/opencode/): anthropic / openai / google provider Base URLs and the `/v1beta` rule.
 - [Codex CLI](https://ethan-cur.github.io/claude-code-custom-base-url/codex/): custom provider `config.toml`, Responses API, auth.
@@ -35,7 +36,7 @@ Sources are in [`src/`](src/) (one Markdown file per language). `python3 src/mak
 ## Related tools
 
 - [Gemini setup guide](https://ethan-cur.github.io/claude-code-custom-base-url/gemini/): Antigravity CLI (`agy`), Gemini CLI, `@google/genai`, and OpenCode's `google` provider — including when `/v1beta` belongs on the Base URL.
-- [Partner / white-label overview](https://ethan-cur.github.io/claude-code-custom-base-url/reseller/): QCode reseller program (wholesale tiers, storefront, `rsk_` API). I run qcode.cc.
+- [Partner / white-label overview](https://ethan-cur.github.io/claude-code-custom-base-url/reseller/): QCode reseller program (wholesale tiers, storefront, `rsk_` API; live site [reseller.qcode.cc](https://reseller.qcode.cc)). I run qcode.cc.
 - [claude-code-config-generator](https://ethan-cur.github.io/claude-code-config-generator/): generate the env vars, `settings.json` or `config.toml` for your endpoint in the browser.
 - [llm-endpoint-check](https://github.com/ethan-cur/llm-endpoint-check): zero-dependency CLI that tests `/models`, `/chat/completions`, `/responses` and `/v1/messages` with latency.
 

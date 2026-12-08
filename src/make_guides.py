@@ -113,7 +113,7 @@ for lang in LANGS:
 
 # ---------- English deep-dive pages ----------
 def en_nav(cur, alt_zh=None):
-    items = [("", "Base URL guide"), ("guides/", "Cheat sheet"), ("troubleshooting/", "Troubleshooting"), ("env-vars/", "Env vars"), ("cursor-cline/", "Cursor / Cline"), ("gemini/", "Gemini"), ("antigravity/", "Antigravity"), ("opencode/", "OpenCode"), ("codex/", "Codex"), ("compare/", "Compare"), ("team/", "Team"), ("partner-faq/", "Partner FAQ")]
+    items = [("", "Base URL guide"), ("guides/", "Cheat sheet"), ("troubleshooting/", "Troubleshooting"), ("env-vars/", "Env vars"), ("cursor-cline/", "Cursor / Cline"), ("models/", "New models"), ("gemini/", "Gemini"), ("antigravity/", "Antigravity"), ("opencode/", "OpenCode"), ("codex/", "Codex"), ("compare/", "Compare"), ("team/", "Team"), ("partner-faq/", "Partner FAQ")]
     out = []
     for path, label in items:
         out.append(f"<b>{label}</b>" if path == cur else f'<a href="{BASE}/{path}">{label}</a>')
@@ -135,7 +135,7 @@ FOOT = f'<p><em>Facts checked against docs.qcode.cc on {DATE}. I run qcode.cc. P
 DISC_ZH = '<p>我是 <a href="https://qcode.cc">qcode.cc</a> 的运营者。qcode.cc 是独立 API 服务，与 Anthropic、OpenAI、Google 没有从属或代销关系。文中示例用的是 QCode 路径，换掉主机名即可用于兼容的网关。</p>'
 FOOT_ZH = f'<p><em>内容于 {DATE} 对照 docs.qcode.cc 核对。我是 qcode.cc 的运营者。价格见 <a href="https://qcode.cc/pricing">qcode.cc/pricing</a>（无免费额度）。联系：hi@qcode.cc。</em></p>'
 
-def en_page(rel, title, desc, h1, inner, faq=None, howto=None, alternates=None, lang="en"):
+def en_page(rel, title, desc, h1, inner, faq=None, howto=None, alternates=None, lang="en", foot_override=None):
     cur = rel.replace("index.html", "")
     if lang == "zh":
         nav, disc, foot = zh_topic_nav(cur), DISC_ZH, FOOT_ZH
@@ -146,6 +146,7 @@ def en_page(rel, title, desc, h1, inner, faq=None, howto=None, alternates=None, 
                 if l == "zh" and u.startswith(BASE + "/"):
                     zh_cur = u[len(BASE) + 1:]
         nav, disc, foot = en_nav(cur, alt_zh=zh_cur), DISC, FOOT
+    if foot_override: foot = foot_override
     body = f"{nav}\n<h1>{h1}</h1>\n{disc}\n{inner}\n{foot}"
     if faq is None and "partner-faq" in rel:
         faq = faq_page(extract_faq_pairs(inner))
@@ -263,19 +264,61 @@ en_page("partner-faq/index.html",
 <p>The FAQ states that quota already credited is not refunded when a tier changes or the account is cancelled.</p>
 <h2>What does "0 commission" mean?</h2>
 <p>If you collect payment from your customers through your own channel, the page says the platform takes no cut of that. It says nothing about payment-network or cryptocurrency fees.</p>
+<h2>Which models can my customers use?</h2>
+<p>The partner FAQ on qcode.cc says customer keys reach the same catalog as the main service, and new models need no action on your side. As of 2026-12-08 the live list at <a href="https://qcode.cc/models">qcode.cc/models</a> includes Claude (Opus 5.5, Sonnet 5.5, Fable 5.2, Haiku 5.5 and older), GPT (<code>gpt-6.2-sol</code>, <code>gpt-6.2-astra</code>, <code>gpt-6.1-terra</code>), <code>gemini-4-neon</code>, GPT Image 2.6 and Chinese models. Details and endpoint rules: <a href="{BASE}/models/">new models on QCode</a>. Partner multipliers (0.95x to 0.75x) apply to Claude and GPT; the program page says Chinese models are priced separately, so ask before quoting them.</p>
 <h2>How do I sign up?</h2>
-<p>The reseller site describes a self-serve flow at <a href="https://reseller.qcode.cc/onboarding">reseller.qcode.cc/onboarding</a>; some main-site pages still mention an email review. Try the no-login <a href="https://reseller.qcode.cc/demo">demo</a> first. Contact: hi@qcode.cc.</p>
+<p>As of 2026-12-08 the reseller site lists an application form at <a href="https://reseller.qcode.cc/apply">reseller.qcode.cc/apply</a> (region, currency, tier, domain, optional brand name; it checks wallet balance and does not debit) in addition to instant activation. The reseller site describes a self-serve flow at <a href="https://reseller.qcode.cc/onboarding">reseller.qcode.cc/onboarding</a>; some main-site pages still mention an email review. Try the no-login <a href="https://reseller.qcode.cc/demo">demo</a> first. Contact: hi@qcode.cc.</p>
 <p>Overview page: <a href="{BASE}/reseller/">partner / white-label overview</a>. Long-form guide: <a href="https://qcode.cc/en/ai-api-whitelabel-reseller-storefront-openapi-guide">qcode.cc guide</a>. Team use instead of resale: <a href="{BASE}/team/">team plan</a>.</p>''')
+
+
+MODELS_FOOT = '<p><em>Checked against <a href="https://qcode.cc/models">qcode.cc/models</a> and docs.qcode.cc on 2026-12-08. Prices change; the live page is the source of truth. I run qcode.cc, an independent API service. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>'
+en_page("models/index.html",
+ "New models on QCode (Dec 2026): GPT-6.2 Sol and Astra, Gemini 4 Neon, GPT Image 2.6 and which endpoint each uses",
+ "Which models QCode lists as new in December 2026 (gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gemini-4-neon, gpt-image-2.6-sunburst), their listed prices, and the Base URL each tool needs.",
+ "New models on QCode (December 2026)",
+ f'''<p>The <a href="https://qcode.cc/models">qcode.cc/models</a> page tags six models as new. The page says they are open to every plan from day one at the same service rate (x1.0 against the official price for Claude, GPT and Gemini). Prices are per 1M tokens unless noted.</p>
+<table><thead><tr><th>Model</th><th>Input / output</th><th>Cache read</th><th>Context (in / out)</th><th>Works with</th></tr></thead><tbody>
+<tr><td><code>gpt-6.2-sol</code></td><td>$2 / $10 (over 272K input: $4 / $15)</td><td>$0.10</td><td>922K / 128K</td><td>Codex CLI (Responses), OpenAI Chat clients</td></tr>
+<tr><td><code>gpt-6.2-astra</code></td><td>$8 / $40 (over 272K: $16 / $60)</td><td>$0.40</td><td>922K / 128K</td><td>Codex CLI, OpenAI Chat clients</td></tr>
+<tr><td><code>gpt-6.1-terra</code></td><td>$1 / $5 (over 272K: $2 / $7.50)</td><td>$0.05</td><td>922K / 128K</td><td>Codex CLI, OpenAI Chat clients</td></tr>
+<tr><td><code>gemini-4-neon</code></td><td>$3 / $15</td><td>$0.75 in the table ($0.15 in the card text)</td><td>1M / 1M</td><td>Antigravity CLI (agy), Gemini CLI, <code>@google/genai</code>, OpenCode google provider</td></tr>
+<tr><td><code>gpt-image-2.6-sunburst</code></td><td>$0.30 per image</td><td>n/a</td><td>2K, transparent PNG</td><td><code>/v1/images/generations</code> and <code>/v1/images/edits</code></td></tr>
+<tr><td><code>gpt-image-2.6-sunburst-pro</code></td><td>$1.20 per image</td><td>n/a</td><td>native 2K, keeps OpenAI C2PA credentials</td><td>same image endpoints</td></tr>
+</tbody></table>
+<p>The cache-read figure for <code>gemini-4-neon</code> differs between two parts of the models page, so read the live row before budgeting. <code>-pro</code> is QCode's own suffix, not an official OpenAI model ID. <code>gpt-image-2</code> is marked retiring (docs: 2027-02-10).</p>
+<h2>Still listed, not new</h2>
+<ul><li>Claude: Haiku 5.5 ($0.10 / $0.50), Opus 5.5 ($4 / $20, cache read $0.20), Sonnet 5.5 ($2 / $10, cache read $0.10), Fable 5.2 ($8 / $40), plus Opus 5, Sonnet 5, Fable 5 and 5.1, and the 4.x Opus and Sonnet rows. All list 1M context and 128K output.</li>
+<li>GPT: <code>gpt-6.1-sol</code>, <code>gpt-6-sol</code>, <code>gpt-6-astra</code>, <code>gpt-5.6-sol</code>, <code>gpt-5.6-terra</code>.</li>
+<li>Chinese and other models: GLM 5.3 / 5.4, Kimi K3.1 Pro, DeepSeek V4 / V4.1, Qwen 3.8 Flash / Qwen 4 Max, MiniMax M4, StepFun Step 5.</li></ul>
+<h2>Which Base URL for which model</h2>
+<table><thead><tr><th>Model family</th><th>Base URL</th><th>Typical tools</th></tr></thead><tbody>
+<tr><td>Claude</td><td><code>https://api.qcode.cc/api</code> (or <code>/claude</code>)</td><td>Claude Code, Cline, Zed, Aider</td></tr>
+<tr><td>GPT (chat)</td><td><code>https://api.qcode.cc/openai/v1</code></td><td>OpenAI SDK, LangChain, generic clients, Cursor OpenAI override</td></tr>
+<tr><td>GPT (Responses)</td><td><code>https://api.qcode.cc/openai</code></td><td>Codex CLI with <code>wire_api = "responses"</code></td></tr>
+<tr><td>Gemini</td><td><code>https://api.qcode.cc/gemini</code> (OpenCode: <code>/gemini/v1beta</code>)</td><td>Antigravity CLI, Gemini CLI, <code>@google/genai</code></td></tr>
+<tr><td>GLM, Kimi, DeepSeek, Qwen</td><td>Anthropic or OpenAI Chat path</td><td>not on the Responses path</td></tr>
+</tbody></table>
+<p>Claude models on an OpenAI path return <code>model_not_available_on_endpoint</code>; that error means wrong protocol, not a bad key. Codex example for the new default:</p>
+{pre('# ~/.codex/config.toml\nmodel_provider = "qcode"\nmodel = "gpt-6.2-sol"\n\n[model_providers.qcode]\nname = "qcode"\nbase_url = "https://api.qcode.cc/openai"\nwire_api = "responses"\nrequires_openai_auth = true')}
+<h2>Billing details worth knowing</h2>
+<ul><li>GPT models: when a single request has more than 272K input tokens (cached tokens included), the whole request bills input and cache reads at 2x and output at 1.5x.</li>
+<li>Haiku models carry extra per-key request and rolling-usage caps; the page recommends Sonnet for long sessions and batch jobs.</li>
+<li>Price data comes from the LiteLLM price database and the page says it syncs about every 10 minutes. QCode's own token-volume figures on that page are estimates, not guarantees.</li>
+<li>Reselling these models under your own brand: see the <a href="{BASE}/reseller/">partner program overview</a> and <a href="https://reseller.qcode.cc">reseller.qcode.cc</a>.</li></ul>
+<p>Related: <a href="{BASE}/gemini/">Gemini setup</a> · <a href="{BASE}/codex/">Codex CLI</a> · <a href="{BASE}/guides/">cheat sheet</a> · <a href="https://docs.qcode.cc/docs/usage/image-2">GPT Image 2.6 guide</a> · <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">endpoints and API paths</a>.</p>''',
+ foot_override=MODELS_FOOT)
 
 # ---------- search-intent topic pages ----------
 register_topic_pages(en_page, pre, BASE)
 
 # ---------- sitemap ----------
 URLS += [f"{BASE}/gemini/", f"{BASE}/reseller/"]
+TOUCHED = {f"{BASE}/models/", f"{BASE}/gemini/", f"{BASE}/reseller/", f"{BASE}/partner-faq/"}
+DATE2 = "2026-12-08"
 seen, ordered = set(), []
 for u in URLS:
     if u not in seen: seen.add(u); ordered.append(u)
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in ordered) + "</urlset>\n"
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{DATE2 if u in TOUCHED else DATE}</lastmod></url>\n" for u in ordered) + "</urlset>\n"
 write("sitemap.xml", sm)
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
 print(len(ordered), "URLs in sitemap")

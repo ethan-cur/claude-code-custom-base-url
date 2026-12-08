@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New models on QCode (Dec 2026): GPT-6.2 Sol and Astra, Gemini 4 Neon, GPT Image 2.6 and which endpoint each uses</title><meta name="description" content="Which models QCode lists as new in December 2026 (gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gemini-4-neon, gpt-image-2.6-sunburst), their listed prices, and the Base URL each tool needs.">
+<link rel="canonical" href="https://ethan-cur.github.io/claude-code-custom-base-url/models/">
+<link rel="alternate" hreflang="en" href="https://ethan-cur.github.io/claude-code-custom-base-url/models/">
+<link rel="alternate" hreflang="x-default" href="https://ethan-cur.github.io/claude-code-custom-base-url/models/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Custom Base URL guides">
+<meta property="og:title" content="New models on QCode (Dec 2026): GPT-6.2 Sol and Astra, Gemini 4 Neon, GPT Image 2.6 and which endpoint each uses">
+<meta property="og:description" content="Which models QCode lists as new in December 2026 (gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gemini-4-neon, gpt-image-2.6-sunburst), their listed prices, and the Base URL each tool needs.">
+<meta property="og:url" content="https://ethan-cur.github.io/claude-code-custom-base-url/models/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"New models on QCode (Dec 2026): GPT-6.2 Sol and Astra, Gemini 4 Neon, GPT Image 2.6 and which endpoint each uses","description":"Which models QCode lists as new in December 2026 (gpt-6.2-sol, gpt-6.2-astra, gpt-6.1-terra, gemini-4-neon, gpt-image-2.6-sunburst), their listed prices, and the Base URL each tool needs.","inLanguage":"en","url":"https://ethan-cur.github.io/claude-code-custom-base-url/models/","mainEntityOfPage":{"@type":"WebPage","@id":"https://ethan-cur.github.io/claude-code-custom-base-url/models/"},"datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Ethan Lyu","url":"https://github.com/ethan-cur"},"publisher":{"@type":"Organization","name":"QCode","url":"https://qcode.cc","description":"Independent API service"},"isAccessibleForFree":true},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Custom Base URL guides","item":"https://ethan-cur.github.io/claude-code-custom-base-url/"},{"@type":"ListItem","position":2,"name":"New models on QCode (Dec 2026): GPT-6.2 Sol and Astra, Gemini 4 Neon, GPT Image 2.6 and which endpoint each uses","item":"https://ethan-cur.github.io/claude-code-custom-base-url/models/"}]}]</script>
+<style>body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;color:#1f2328}main{max-width:920px;margin:0 auto;padding:22px 18px 60px}
+a{color:#0969da}nav{font-size:14px;padding:8px 0;border-bottom:1px solid #d8dee4;margin-bottom:8px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+code{background:#f6f8fa;padding:1px 4px;border-radius:4px;font-size:90%}pre code{background:none;padding:0}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f8fa}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}</style></head>
+<body><main>
+<nav><a href="https://ethan-cur.github.io/claude-code-custom-base-url/">Base URL guide</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">Cheat sheet</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/troubleshooting/">Troubleshooting</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/env-vars/">Env vars</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/cursor-cline/">Cursor / Cline</a> · <b>New models</b> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/antigravity/">Antigravity</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/opencode/">OpenCode</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/compare/">Compare</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/team/">Team</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/partner-faq/">Partner FAQ</a> · <a href="https://github.com/ethan-cur/claude-code-custom-base-url">GitHub</a></nav>
+<h1>New models on QCode (December 2026)</h1>
+<p>I run <a href="https://qcode.cc">qcode.cc</a>, an independent API service (not official Anthropic, OpenAI or Google). The examples use QCode paths; swap the host for any compatible gateway.</p>
+<p>The <a href="https://qcode.cc/models">qcode.cc/models</a> page tags six models as new. The page says they are open to every plan from day one at the same service rate (x1.0 against the official price for Claude, GPT and Gemini). Prices are per 1M tokens unless noted.</p>
+<table><thead><tr><th>Model</th><th>Input / output</th><th>Cache read</th><th>Context (in / out)</th><th>Works with</th></tr></thead><tbody>
+<tr><td><code>gpt-6.2-sol</code></td><td>$2 / $10 (over 272K input: $4 / $15)</td><td>$0.10</td><td>922K / 128K</td><td>Codex CLI (Responses), OpenAI Chat clients</td></tr>
+<tr><td><code>gpt-6.2-astra</code></td><td>$8 / $40 (over 272K: $16 / $60)</td><td>$0.40</td><td>922K / 128K</td><td>Codex CLI, OpenAI Chat clients</td></tr>
+<tr><td><code>gpt-6.1-terra</code></td><td>$1 / $5 (over 272K: $2 / $7.50)</td><td>$0.05</td><td>922K / 128K</td><td>Codex CLI, OpenAI Chat clients</td></tr>
+<tr><td><code>gemini-4-neon</code></td><td>$3 / $15</td><td>$0.75 in the table ($0.15 in the card text)</td><td>1M / 1M</td><td>Antigravity CLI (agy), Gemini CLI, <code>@google/genai</code>, OpenCode google provider</td></tr>
+<tr><td><code>gpt-image-2.6-sunburst</code></td><td>$0.30 per image</td><td>n/a</td><td>2K, transparent PNG</td><td><code>/v1/images/generations</code> and <code>/v1/images/edits</code></td></tr>
+<tr><td><code>gpt-image-2.6-sunburst-pro</code></td><td>$1.20 per image</td><td>n/a</td><td>native 2K, keeps OpenAI C2PA credentials</td><td>same image endpoints</td></tr>
+</tbody></table>
+<p>The cache-read figure for <code>gemini-4-neon</code> differs between two parts of the models page, so read the live row before budgeting. <code>-pro</code> is QCode's own suffix, not an official OpenAI model ID. <code>gpt-image-2</code> is marked retiring (docs: 2027-02-10).</p>
+<h2>Still listed, not new</h2>
+<ul><li>Claude: Haiku 5.5 ($0.10 / $0.50), Opus 5.5 ($4 / $20, cache read $0.20), Sonnet 5.5 ($2 / $10, cache read $0.10), Fable 5.2 ($8 / $40), plus Opus 5, Sonnet 5, Fable 5 and 5.1, and the 4.x Opus and Sonnet rows. All list 1M context and 128K output.</li>
+<li>GPT: <code>gpt-6.1-sol</code>, <code>gpt-6-sol</code>, <code>gpt-6-astra</code>, <code>gpt-5.6-sol</code>, <code>gpt-5.6-terra</code>.</li>
+<li>Chinese and other models: GLM 5.3 / 5.4, Kimi K3.1 Pro, DeepSeek V4 / V4.1, Qwen 3.8 Flash / Qwen 4 Max, MiniMax M4, StepFun Step 5.</li></ul>
+<h2>Which Base URL for which model</h2>
+<table><thead><tr><th>Model family</th><th>Base URL</th><th>Typical tools</th></tr></thead><tbody>
+<tr><td>Claude</td><td><code>https://api.qcode.cc/api</code> (or <code>/claude</code>)</td><td>Claude Code, Cline, Zed, Aider</td></tr>
+<tr><td>GPT (chat)</td><td><code>https://api.qcode.cc/openai/v1</code></td><td>OpenAI SDK, LangChain, generic clients, Cursor OpenAI override</td></tr>
+<tr><td>GPT (Responses)</td><td><code>https://api.qcode.cc/openai</code></td><td>Codex CLI with <code>wire_api = "responses"</code></td></tr>
+<tr><td>Gemini</td><td><code>https://api.qcode.cc/gemini</code> (OpenCode: <code>/gemini/v1beta</code>)</td><td>Antigravity CLI, Gemini CLI, <code>@google/genai</code></td></tr>
+<tr><td>GLM, Kimi, DeepSeek, Qwen</td><td>Anthropic or OpenAI Chat path</td><td>not on the Responses path</td></tr>
+</tbody></table>
+<p>Claude models on an OpenAI path return <code>model_not_available_on_endpoint</code>; that error means wrong protocol, not a bad key. Codex example for the new default:</p>
+<pre><code># ~/.codex/config.toml
+model_provider = &quot;qcode&quot;
+model = &quot;gpt-6.2-sol&quot;
+
+[model_providers.qcode]
+name = &quot;qcode&quot;
+base_url = &quot;https://api.qcode.cc/openai&quot;
+wire_api = &quot;responses&quot;
+requires_openai_auth = true</code></pre>
+<h2>Billing details worth knowing</h2>
+<ul><li>GPT models: when a single request has more than 272K input tokens (cached tokens included), the whole request bills input and cache reads at 2x and output at 1.5x.</li>
+<li>Haiku models carry extra per-key request and rolling-usage caps; the page recommends Sonnet for long sessions and batch jobs.</li>
+<li>Price data comes from the LiteLLM price database and the page says it syncs about every 10 minutes. QCode's own token-volume figures on that page are estimates, not guarantees.</li>
+<li>Reselling these models under your own brand: see the <a href="https://ethan-cur.github.io/claude-code-custom-base-url/reseller/">partner program overview</a> and <a href="https://reseller.qcode.cc">reseller.qcode.cc</a>.</li></ul>
+<p>Related: <a href="https://ethan-cur.github.io/claude-code-custom-base-url/gemini/">Gemini setup</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/codex/">Codex CLI</a> · <a href="https://ethan-cur.github.io/claude-code-custom-base-url/guides/">cheat sheet</a> · <a href="https://docs.qcode.cc/docs/usage/image-2">GPT Image 2.6 guide</a> · <a href="https://docs.qcode.cc/docs/getting-started/endpoints-and-api-paths">endpoints and API paths</a>.</p>
+<p><em>Checked against <a href="https://qcode.cc/models">qcode.cc/models</a> and docs.qcode.cc on 2026-12-08. Prices change; the live page is the source of truth. I run qcode.cc, an independent API service. Pricing: <a href="https://qcode.cc/pricing">qcode.cc/pricing</a> (no free quota). Contact: hi@qcode.cc.</em></p>
+</main></body></html>
